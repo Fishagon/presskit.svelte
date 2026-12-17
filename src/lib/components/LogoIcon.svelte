@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { LogoAsset } from '../types';
-	import { extensionFromUrl, logoAssetsToZipSources } from '../utils/archive';
+	import MediaGallery from './MediaGallery.svelte';
+	import { logoAssetsToZipSources } from '../utils/archive';
 	import ZipDownload from './ZipDownload.svelte';
 
 	export let title: string = 'Logo & Icon';
@@ -8,70 +9,22 @@
 	export let zipUrl: string | undefined = undefined;
 	export let archiveName: string | undefined = undefined;
 
-	function metadata(asset: LogoAsset) {
-		const format = asset.format || extensionFromUrl(asset.downloadUrl || asset.url)?.toUpperCase();
-		const size = asset.width && asset.height ? asset.width + ' × ' + asset.height : '';
-		return [asset.variant, format, size].filter(Boolean).join(' · ');
-	}
+	export let zipSize = '';
+
+	$: sorted = [...assets.filter(a => a.type !== 'artwork'), ...assets.filter(a => a.type === 'artwork')];
+	$: media = sorted.map(asset => ({
+		...asset,
+		type: 'image' as const,
+		caption: [asset.label || asset.type[0].toUpperCase() + asset.type.slice(1), asset.variant].filter(Boolean).join(' · ')
+	}));
 </script>
 
-<section class="presskit-section">
-	<h2 class="presskit-section-title">{title}</h2>
-	<div class="logo-grid">
-		{#each assets as asset}
-			{@const original = asset.downloadUrl || asset.url}
-			{@const label = asset.label || (asset.type === 'logo' ? 'Logo' : asset.type === 'icon' ? 'Icon' : 'Artwork')}
-			<a href={original} target="_blank" rel="noopener noreferrer" download class="logo-item">
-				<img src={asset.url} alt={asset.alt ?? ''} class="logo-image" class:artwork={asset.type === 'artwork'} loading="lazy" />
-				<strong>{label}</strong>
-				{#if metadata(asset)}<span>{metadata(asset)}</span>{/if}
-				<span class="presskit-link">Download original</span>
-			</a>
-		{/each}
-	</div>
+<MediaGallery {title} {media} branding={sorted}>
 	<ZipDownload
-		label={'Download ' + title + ' as ZIP'}
+		label={assets.some(asset => asset.type === 'artwork') ? 'Download Artwork' : 'Download Logos'}
 		archiveName={archiveName || title + ' assets'}
 		sources={logoAssetsToZipSources(assets)}
+		size={zipSize}
 		{zipUrl}
 	/>
-</section>
-
-<style>
-	.logo-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
-		gap: 24px;
-		margin-bottom: 24px;
-	}
-
-	.logo-item {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 4px;
-		text-align: center;
-		color: var(--color-secondary);
-		text-decoration: none;
-		overflow-wrap: anywhere;
-	}
-
-	.logo-image {
-		width: 100%;
-		box-sizing: border-box;
-		height: 150px;
-		object-fit: contain;
-		border: 1px solid var(--color-border);
-		padding: 16px;
-		margin-bottom: 4px;
-		background: repeating-conic-gradient(#d8dce0 0 25%, #eef1f3 0 50%) 0 0 / 24px 24px;
-	}
-
-	.logo-image.artwork {
-		padding: 0;
-		background: var(--color-primary);
-	}
-
-	.logo-item span { font-size: 0.875rem; }
-	.logo-item:hover .presskit-link { text-decoration: underline; }
-</style>
+</MediaGallery>

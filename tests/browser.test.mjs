@@ -20,11 +20,19 @@ test('production press kits', async t => {
 	const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
 	t.after(() => browser.close());
 	const origin = 'http://127.0.0.1:' + server.httpServer.address().port;
+	await t.test('minimal prerender without navigation', async () => {
+		const html = await readFile('build/minimal.html', 'utf8');
+		assert.match(html, /Pilot a striped balloon/);
+		assert.doesNotMatch(html, /<nav|id="features"|id="artwork"|id="contact"/);
+		assert.match(html, /Download Press Kit/);
+	});
 	for (const route of ['game', 'studio']) {
 		await t.test(route, async t => {
 			const page = await browser.newPage({ viewport: {width: 1366, height: 900} });
 			t.after(() => page.close());
 			const errors = [];
+			const requests = [];
+			page.on('request', req => requests.push(new URL(req.url()).pathname));
 			page.on('pageerror', e => errors.push(e.message));
 			page.setDefaultTimeout(8000);
 			assert.equal((await page.goto(origin + '/' + route)).status(), 200);
@@ -41,6 +49,21 @@ test('production press kits', async t => {
 			const hashes = await page.locator('nav a').evaluateAll(nodes => nodes.map(n => n.hash.slice(1)));
 			assert.ok(hashes.length > 4 && hashes.every(id => ids.includes(id)));
 			if (process.env.PRESSKIT_SCREENSHOTS) await page.screenshot({path: 'build/' + route + '-desktop.png'});
+			if (game) {
+				const preview = page.getByRole('button', {name: 'Preview Key art'});
+				await preview.scrollIntoViewIfNeeded();
+				await preview.locator('img').evaluate(img => img.decode());
+				assert.ok(!requests.includes('/demo/2.jpg'));
+				await preview.focus();
+				await page.keyboard.press('Enter');
+				await page.locator('dialog[open] img[src$="/2.jpg"]').waitFor();
+				await page.keyboard.press('ArrowLeft');
+				await page.locator('dialog[open] img[src$="/hero.jpg"]').waitFor();
+				await page.keyboard.press('Escape');
+				assert.ok(await preview.evaluate(el => el === document.activeElement));
+				const original = await download(page, page.getByRole('link', {name: 'Download Key art'}));
+				assert.deepEqual(original, await readFile('static/demo/2.jpg'));
+			}
 			const button = page.getByRole('button', { name: 'Download press kit' });
 			const zip = await JSZip.loadAsync(await download(page, button));
 			const files = Object.keys(zip.files);
@@ -49,14 +72,17 @@ test('production press kits', async t => {
 			assert.equal(files.filter(f => /^(Screenshots|Images)\/.*jpg$/i.test(f)).length, 3);
 			assert.ok(files.some(f => f.endsWith('.mp4')));
 			assert.ok(files.some(f => f.endsWith('.vtt')));
-			if (game) assert.ok(files.some(f => f.startsWith('Steam/')));
-			const trailer = await download(page, page.getByRole('button', {name: 'Download all videos as ZIP'}));
+			if (game) {
+				const keyArt = zip.file(/^Steam\/.*key.*art.*jpg$/i)[0];
+				assert.deepEqual(await keyArt.async('nodebuffer'), await readFile('static/demo/2.jpg'));
+			}
+			const trailer = await download(page, page.getByRole('button', {name: 'Download Videos'}));
 			const videoFiles = Object.keys((await JSZip.loadAsync(trailer)).files);
 			assert.ok(videoFiles.includes(videoFiles.find(f => f.endsWith('.mp4')).replace(/\.mp4$/, '.vtt')));
 			const branding = await download(page, page.locator((game ? '#artwork' : '#logo') + ' .zip-download-button'));
 			assert.ok((await JSZip.loadAsync(branding)).file(/\.svg$/i).length > 0);
 			const section = game ? '#screenshots' : '#images';
-			await page.locator('nav a[href="' + section + '"]').click();
+			await page.locator('nav a[href="' + section + '"]:visible').click();
 			await page.waitForURL('**/' + route + section);
 			const first = page.locator(section + ' button[aria-haspopup="dialog"]').first();
 			await first.click();
@@ -76,7 +102,7 @@ test('production press kits', async t => {
 			await page.getByRole('alert').waitFor();
 			const retry = await download(page, page.getByRole('button', {name: /Retry/}));
 			assert.equal((await JSZip.loadAsync(retry)).file(/\.jpg$/i).length, 3);
-			for (const width of [320, 390, 768, 820, 1024, 1440]) {
+			for (const width of [320, 375, 390, 430, 768, 820, 900, 1024, 1440, 1920]) {
 				await page.setViewportSize({width, height: 800});
 				assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'overflow at ' + width);
 				if (width === 390 && process.env.PRESSKIT_SCREENSHOTS) {
@@ -84,12 +110,26 @@ test('production press kits', async t => {
 					await page.screenshot({path: 'build/' + route + '-mobile.png'});
 				}
 				if (width === 390) {
-					const toggle = page.getByRole('button', {name: 'Contents'});
-					const link = page.locator('nav a[href="#factsheet"]');
+					const toggle = game ? page.locator('nav summary') : page.getByRole('button', {name: 'Contents'});
+					const link = page.locator('nav a[href="#factsheet"]:not(.shortcut)');
 					assert.equal(await link.isVisible(), false);
 					await toggle.click();
 					assert.equal(await link.isVisible(), true);
-					await toggle.click();
+					if (game) {
+						await page.keyboard.press('Escape');
+						await link.waitFor({state:'hidden'});
+						assert.ok(await toggle.evaluate(el => el === document.activeElement));
+						await page.keyboard.press('Enter');
+						await link.waitFor();
+						await page.keyboard.press('Tab');
+						assert.ok(await link.evaluate(el => el === document.activeElement));
+						await page.keyboard.press('Enter');
+						await page.waitForURL('**/game#factsheet');
+						await page.waitForFunction(() => document.querySelector('#factsheet').getBoundingClientRect().top >=
+							document.querySelector('.bar').getBoundingClientRect().bottom);
+					} else {
+						await toggle.click();
+					}
 				}
 			}
 			assert.deepEqual(errors, []);

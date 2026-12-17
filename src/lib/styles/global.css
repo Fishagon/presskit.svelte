@@ -1,139 +1,69 @@
-/* Presskit Global Styles */
-:root {
-	--color-primary: #2C3E50;
-	--color-secondary: #34495E;
-	--color-background: #FFFFFF;
-	--color-text: #2C3E50;
-	--color-accent: #1269a4;
-	--color-border: #BDC3C7;
-	--spacing-section: 24px;
-	--spacing-content: 16px;
-}
-
 .presskit-container {
+	--pk-bg: var(--presskit-background, var(--color-background, white));
+	--pk-surface: var(--presskit-surface, #f3f5f7);
+	--pk-text: var(--presskit-text, var(--color-text, #29394a));
+	--pk-muted: var(--presskit-text-muted, var(--color-secondary, #526174));
+	--pk-primary: var(--presskit-primary, var(--color-primary, #203952));
+	--pk-heading: var(--presskit-heading, var(--color-primary, #172333));
+	--pk-accent: var(--presskit-accent, var(--color-accent, #115d91));
+	--pk-link: var(--presskit-link, var(--pk-accent));
+	--pk-border: var(--presskit-border, var(--color-border, #d9dfe5));
+	--pk-space: var(--presskit-section-spacing, var(--spacing-section, clamp(1.25rem, 3vw, 2.5rem)));
+	--pk-radius: var(--presskit-border-radius, 5px);
+	--pk-inset: clamp(1rem, 4vw, 3rem);
 	overflow-wrap: anywhere;
-	font-family: 'Inter', 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-	color: var(--color-text);
-	background-color: var(--color-background);
-	line-height: 1.6;
+	font: 1rem/1.55 var(--presskit-font-family, system-ui, sans-serif);
+	color: var(--pk-text);
+	background: var(--pk-bg);
 }
 
+.presskit-container *, .presskit-container { box-sizing: border-box; }
 .presskit-container :focus-visible {
-	outline: 3px solid currentColor;
-	outline-offset: 3px;
+	outline: 3px solid var(--presskit-focus, #0967bb);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 2px white;
+}
+.presskit-container [id], .presskit-container .presskit-main-content :focus {
+	scroll-margin-top: calc(var(--pk-bar, 76px) + 12px);
 }
 
-.presskit-container [id] {
-	scroll-margin-top: 16px;
+.presskit-container .presskit-grid {
+	width: min(var(--presskit-content-width, 1200px), 100% - 2 * var(--pk-inset));
+	margin-inline: auto;
+	display: grid;
+	min-width: 0;
 }
-
-.presskit-header {
-	background-color: var(--color-primary);
-	color: white;
-	padding: 48px 24px;
-	margin-bottom: var(--spacing-section);
-	position: relative;
+.presskit-container .presskit-main-content > * {
+	padding-block: var(--pk-space);
 }
-
-.presskit-header .presskit-grid {
-	position: relative;
-	z-index: 1;
+.presskit-container .presskit-main-content > * + * { border-top: 1px solid var(--pk-border); }
+.presskit-container :is(h1,h2,h3,h4) {
+	font-family: var(--presskit-heading-font-family, inherit);
 }
-
-.presskit-header.has-banner {
-	background-color: var(--color-primary);
-}
-
-.presskit-banner {
-	position: absolute;
-	inset: 0;
-	z-index: 0;
-}
-
-.presskit-banner img {
-	width: 100%;
-	height: 100%;
-	display: block;
-	object-fit: var(--presskit-banner-object-fit, cover);
-	object-position: var(--presskit-banner-object-position, center);
-}
-
-.presskit-title {
-	font-size: 2.5rem;
+.presskit-container :is(h2,h3,h4) { color: var(--pk-heading); }
+.presskit-container .presskit-section-title {
+	font-size: clamp(1.5rem, 2.25vw, 1.875rem);
 	font-weight: 700;
-	margin: 0 0 12px 0;
+	line-height: 1.2;
+	letter-spacing: -.025em;
+	margin: 0 0 var(--spacing-content, 1rem);
 }
-
-.presskit-subtitle {
-	font-size: 1.25rem;
-	font-weight: 400;
-	opacity: 0.9;
-	margin: 0;
-}
-
-.presskit-section {
-	padding: var(--spacing-section);
-	margin-bottom: var(--spacing-section);
-}
-
-.presskit-section-title {
-	font-size: 1.75rem;
-	font-weight: 600;
-	color: var(--color-primary);
-	margin: 0 0 var(--spacing-content) 0;
-	border-bottom: 2px solid var(--color-accent);
-	padding-bottom: 8px;
-}
-
-.presskit-grid {
-	display: grid;
-	gap: var(--spacing-content);
-	max-width: 1200px;
-	margin: 0 auto;
-}
-
-.presskit-info-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
-	gap: var(--spacing-content);
-}
-
-.presskit-info-item {
-	padding: var(--spacing-content);
-}
-
-.presskit-info-label {
-	font-weight: 600;
-	color: var(--color-secondary);
-	margin-bottom: 4px;
-	font-size: 0.875rem;
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
-}
-
-.presskit-info-value {
-	color: var(--color-text);
-}
-
-.presskit-link {
-	color: var(--color-accent);
-	text-decoration: none;
-}
-
-.presskit-link:hover {
+.presskit-container .presskit-info-label { color: var(--pk-muted); font-weight: 600; }
+.presskit-container :is(.presskit-link, .about-content a) {
+	color: var(--pk-link);
 	text-decoration: underline;
+	text-underline-offset: .18em;
+	text-decoration-thickness: 1px;
 }
+.presskit-container a:hover { text-decoration-thickness: 2px; }
+.presskit-container dialog :focus-visible { outline-color: white; }
 
-@media (max-width: 768px) {
-	.presskit-header {
-		padding: 32px 16px;
-	}
-
-	.presskit-title {
-		font-size: 2rem;
-	}
-
-	.presskit-section {
-		padding: var(--spacing-content);
-	}
+.presskit-container .presskit-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: .75rem;
+	flex-wrap: wrap;
+	margin-bottom: var(--spacing-content, 1rem);
 }
+.presskit-container .presskit-heading h2 { margin: 0; }

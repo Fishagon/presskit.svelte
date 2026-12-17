@@ -67,12 +67,12 @@
 	.sidebar {
 		box-sizing: border-box;
 		position: sticky;
-		top: 24px;
+		top: calc(var(--pk-bar, 60px) + 16px);
 		height: fit-content;
-		max-height: calc(100vh - 48px);
+		max-height: calc(100vh - var(--pk-bar, 60px) - 32px);
 		overflow-y: auto;
-		background: #F8F9FA;
-		border: 1px solid var(--color-border);
+		background: var(--pk-surface, #f3f5f7);
+		border: 1px solid var(--pk-border, var(--color-border));
 		border-radius: 4px;
 		padding: 20px;
 	}
@@ -82,9 +82,7 @@
 	.sidebar-title {
 		font-size: 0.875rem;
 		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.5px;
-		color: var(--color-secondary);
+		color: var(--pk-muted, var(--color-secondary));
 		margin: 0 0 16px 0;
 	}
 
@@ -101,32 +99,32 @@
 	.sidebar-link {
 		box-sizing: border-box;
 		display: block;
+		min-height: 44px;
 		width: 100%;
 		text-align: left;
 		padding: 8px 12px;
 		background: none;
 		border: none;
-		color: var(--color-text);
+		color: var(--pk-text, var(--color-text));
 		text-decoration: none;
 		font-size: 0.875rem;
 		cursor: pointer;
 		border-left: 2px solid transparent;
-		transition: all 0.2s;
 	}
 
 	.sidebar-link:hover {
-		background: white;
-		border-left-color: var(--color-border);
+		background: var(--pk-bg, white);
+		border-left-color: var(--pk-border, var(--color-border));
 	}
 
 	.sidebar-link.active {
-		color: var(--color-accent);
-		border-left-color: var(--color-accent);
-		background: white;
+		color: var(--pk-link, var(--color-accent));
+		border-left-color: var(--pk-link, var(--color-accent));
+		background: var(--pk-bg, white);
 		font-weight: 500;
 	}
 
-	@media (max-width: 768px) {
+	@media (max-width: 900px) {
 		.collapsible button {
 			display: flex;
 			justify-content: space-between;

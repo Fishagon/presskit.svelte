@@ -1,6 +1,6 @@
 # presskit.svelte
 
-Build a static or server-rendered press page for a game or studio using SvelteKit 2 and Svelte 4 or 5. See the [game example](src/routes/game/+page.svelte), [studio example](src/routes/studio/+page.svelte) and [shared demo assets](src/routes/demo.ts). The demos use fictional contact details, policies, storefronts and endorsements.
+Build a static or server-rendered press page for a game or studio using SvelteKit 2 and Svelte 4 or 5. See the [minimal game](src/routes/minimal/+page.svelte), [full game example](src/routes/game/+page.svelte), [studio example](src/routes/studio/+page.svelte) and [shared demo assets](src/routes/demo.ts). The demos use fictional contact details, policies, storefronts and endorsements.
 
 ## Getting started
 
@@ -30,7 +30,7 @@ Place downloadable files under your site's static directory. Use the correct dep
 </script>
 
 <GamePresskit
-  {game} plainText showSidebar
+  {game} plainText
   metadata={{ image: 'https://driftlight.example/cover.jpg' }}
   media={[{ url: '/flight.jpg', thumbnail: '/preview.jpg', alt: 'Balloon over a forest' }]}
   videos={[{ platform: 'local', url: '/flight.mp4', captionsUrl: '/flight.vtt' }]}
@@ -151,12 +151,71 @@ All section components accept an optional `title` except `Sidebar`. Their data p
 | `About` | `content`, `plainText` |
 | `MediaGallery` | `media`, `filenamePrefix` |
 | `VideoEmbed` | `videos`, `twitchParent`, `filenamePrefix` |
-| `LogoIcon` | `assets`, `zipUrl`, `archiveName` |
+| `LogoIcon` | `assets`, `zipUrl`, `zipSize`, `archiveName` |
 | `Sidebar` | `sections` with matching page IDs and titles |
 | `ContactInfo`, `Team`, `Projects` | `contact`, `members`, `projects` respectively |
 | `AdditionalLinks`, `Awards`, `Credits`, `PressQuotes` | `links`, `awards`, `credits`, `quotes` respectively |
 
-Page components load the shared styles. Set CSS variables on a wrapper to customize `--color-primary`, `--color-secondary`, `--color-accent`, `--color-background`, `--color-text`, `--color-border`, `--spacing-section` and `--spacing-content`.
+## Navigation and downloads
+
+Both pages show a sticky toolbar by default. Desktop shortcuts go to the overview, media, projects and contact when available. Contents lists the other sections and becomes the full menu on small screens. Use a URL such as `/press/game#trailers` or `/press/studio#images` to link directly. Existing section IDs still work.
+
+- Set `showNavigation={false}` to hide the horizontal links. The primary download stays available. `showSidebar` replaces the horizontal links with the sidebar.
+- Pass `backLink={{ title: 'Studio press kit', url: '/press' }}` for a parent link.
+- Supply display strings such as `pressKitZipSize="18 MB"`, `mediaZipSize`, `videoZipSize`, `artworkZipSize` (game) or `logoZipSize` (studio). Standalone `LogoIcon` uses `zipSize`. Sizes are never estimated by fetching assets.
+- Features accept optional `image` and `alt`. Provide descriptive alt text for informative images.
+- External videos use a load button and optional `poster` unless `autoplay` is requested. The title links to the provider even if the player is blocked.
+
+### Lightweight galleries
+
+`MediaItem` and `LogoAsset` accept optional `AssetDetails` fields. Use `thumbnail` for a smaller preview, numeric `width` and `height` for the original pixel dimensions, `format` to override the extension, and `size` for a display string. Artwork previews open `downloadUrl` when supplied, otherwise `url`. Use a browser-readable image for the original.
+
+Keep Steam URLs as strings. Pass a separate `steamAssetDetails` map on a game or studio project. Each key matches a `SteamAssets` field. Gallery thumbnails leave the hero, logo and original files unchanged. Provide an optimized `banner` and `game.logo` separately to reduce header transfer.
+
+```svelte
+<script lang="ts">
+  import { GamePresskit, type SteamAssetDetails } from 'presskit.svelte';
+
+  const steamAssetDetails: SteamAssetDetails = {
+    keyArt: { thumbnail: '/art/preview.webp', width: 3840, height: 2160, size: '4 MB' }
+  };
+</script>
+
+<div class="game-press">
+  <GamePresskit
+    game={{ title: 'Driftlight', developer: 'Skyloom', description: 'Explore the valleys by balloon.' }}
+    steamAssets={{ keyArt: '/art/original.png' }}
+    {steamAssetDetails}
+    backLink={{ title: 'Skyloom press kit', url: '/press' }}
+  />
+</div>
+
+<style>
+  .game-press {
+    --presskit-heading: #17213a;
+    --presskit-text: #334155;
+    --presskit-primary: #4338ca;
+    --presskit-primary-hover: #3730a3;
+    --presskit-accent: #be185d;
+    --presskit-border: #cbd5e1;
+  }
+</style>
+```
+
+### Theme variables
+
+Set these on a wrapper around either page. Defaults are scoped to `.presskit-container`. Verify contrast and focus visibility when changing colors.
+
+| Variables | Defaults |
+| --- | --- |
+| `--presskit-background`, `--presskit-surface` | White, #f3f5f7 |
+| `--presskit-text`, `--presskit-text-muted`, `--presskit-heading` | #29394a, #526174, #172333 |
+| `--presskit-primary`, `--presskit-primary-hover`, `--presskit-on-primary` | #203952, #12273c, white |
+| `--presskit-accent`, `--presskit-link`, `--presskit-focus`, `--presskit-border` | #115d91, accent, #0967bb, #d9dfe5 |
+| `--presskit-font-family`, `--presskit-heading-font-family` | System sans serif, inherited |
+| `--presskit-content-width`, `--presskit-section-spacing`, `--presskit-border-radius` | 1200px, responsive 1.25–2.5rem, 5px |
+
+The older `--color-primary`, `--color-secondary`, `--color-accent`, `--color-background`, `--color-text`, `--color-border`, `--spacing-section` and `--spacing-content` remain supported. The library no longer defines variables on `:root`.
 
 ## Development
 

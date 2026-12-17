@@ -39,9 +39,9 @@
 	}
 
 	.quote-card {
-		border: 1px solid var(--color-border);
+		border: 1px solid var(--pk-border, var(--color-border));
 		padding: 24px;
-		background: #F8F9FA;
+		background: var(--pk-surface, #f3f5f7);
 		position: relative;
 	}
 
@@ -49,7 +49,7 @@
 		position: absolute;
 		top: 16px;
 		right: 16px;
-		background: var(--color-accent);
+		background: var(--pk-link, var(--color-accent));
 		color: white;
 		padding: 8px 16px;
 		border-radius: 4px;
@@ -62,22 +62,22 @@
 		line-height: 1.6;
 		font-style: italic;
 		margin: 0 0 16px 0;
-		color: var(--color-text);
+		color: var(--pk-text, var(--color-text));
 	}
 
 	.quote-attribution {
-		border-top: 1px solid var(--color-border);
+		border-top: 1px solid var(--pk-border, var(--color-border));
 		padding-top: 12px;
 	}
 
 	.quote-author {
 		font-weight: 600;
-		color: var(--color-secondary);
+		color: var(--pk-muted, var(--color-secondary));
 	}
 
 	.quote-source {
 		font-size: 0.875rem;
-		color: var(--color-secondary);
+		color: var(--pk-muted, var(--color-secondary));
 		margin-top: 4px;
 	}
 </style>

@@ -17,14 +17,17 @@
 </script>
 
 <GamePresskit
-	{game} {steamAssets} {artwork} {media} {videos} {lastUpdated} {pressReleases}
-	metadata={metadata(game.title)} showSidebar plainText
+	{game} steamAssets={{ ...steamAssets, keyArt: assets + '/2.jpg' }} {artwork} {media} {videos} {lastUpdated} {pressReleases}
+	metadata={metadata(game.title)} plainText
+	backLink={{ title: 'Skyloom press kit', url: studioUrl }}
+	steamAssetDetails={{ keyArt: { thumbnail: assets + '/2-small.jpg', size: '137 kB' } }}
 	description="The burner controls height. Everything else depends on the weather. Dip below the treetops to slow down or climb above the ridge to slip into a fast current. Each valley has a new set of winds to learn."
 	history="Driftlight began as a paper map and a stack of cards marked with wind directions. The first digital prototype kept the cards visible until playtesters started reading the movement of the clouds."
 	developerBio={bio}
 	features={[
 		{ title: 'Read the wind', description: 'Follow the clouds to discover which way the air moves at each height.' },
-		{ title: 'Chart a route', description: 'Choose a slow drift along the valley floor or a quick crossing above the peaks.' }
+		{ title: 'Chart a route', description: 'Choose a slow drift along the valley floor or a quick crossing above the peaks.' },
+		{ title: 'Fly by moonlight', description: 'Use the glow of the burner to find a safe landing after sunset.' }
 	]}
 	creatorPolicy="Sample policy for this fictional game. Streams, monetized gameplay videos and editorial use of screenshots are welcome with credit to Skyloom. The soundtrack may not be distributed separately."
 	embargo="Sample review embargo ends 10 March 2027 at 16:00 UTC."

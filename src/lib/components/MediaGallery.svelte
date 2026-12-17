@@ -1,10 +1,19 @@
 <script lang="ts">
-	import type { MediaItem } from '../types';
+	import { extensionFromUrl } from '../utils/archive';
+	import type { MediaItem, LogoAsset } from '../types';
 	import { downloadName } from '../utils/media';
 
 	export let title = 'Screenshots';
 	export let media: MediaItem[] = [];
 	export let filenamePrefix = '';
+
+	export let branding: LogoAsset[] = [];
+
+	function details(item: MediaItem) {
+		const format = item.format || extensionFromUrl(item.downloadUrl || item.url)?.toUpperCase();
+		const dimensions = item.width && item.height ? item.width + ' × ' + item.height : '';
+		return [format, dimensions, item.size].filter(Boolean).join(' · ');
+	}
 
 	const browser = typeof window !== 'undefined';
 	let lightbox: HTMLDialogElement;
@@ -35,6 +44,7 @@
 	}
 
 	function getName(item: MediaItem, index: number) {
+		if (branding.length) return '';
 		const kind = isVideo(item) ? 'video' : 'screenshot';
 		return downloadName(item.downloadUrl || item.url, item.filename, filenamePrefix + ' ' + kind, index);
 	}
@@ -171,17 +181,19 @@
 <svelte:window on:keydown={handleKeydown} />
 
 <section class="presskit-section">
-	<h2 class="presskit-section-title">{title}</h2>
-	<div class="media-grid">
+	<div class="presskit-heading"><h2 class="presskit-section-title">{title}</h2><slot /></div>
+	<div class="media-grid" class:branding={branding.length > 0}>
 		{#each media as item, index}
 			{@const preview = item.thumbnail || item.poster || generatedThumbnails[item.url]}
 			{@const label = item.alt || item.caption || (isVideo(item) ? 'Video ' : 'Image ') + (index + 1)}
-			<div>
+			{@const name = item.caption || label}
+			{@const brand = branding[index] && branding[index].type !== 'artwork'}
+			<div class="asset" class:brand>
 				<button class="media-item" on:click={() => openLightbox(index)} type="button"
-					aria-haspopup="dialog" aria-label={'View ' + label}>
+					aria-haspopup="dialog" aria-label={'Preview ' + name}>
 					{#if isVideo(item)}
 						<span class="media-video">
-							<video src={item.url} poster={preview} muted playsinline preload="metadata" autoplay={item.autoplay}></video>
+							<video src={item.url} poster={preview} muted playsinline preload={preview ? "none" : "metadata"} autoplay={item.autoplay}></video>
 							<span class="media-badge">Video</span>
 						</span>
 					{:else}
@@ -189,9 +201,9 @@
 					{/if}
 				</button>
 				<div class="media-caption">
-					<span>{item.caption || ''}</span>
+					<div><strong>{name}</strong><small>{details(item)}</small></div>
 					<a class="presskit-link" href={item.downloadUrl || item.url} download={getName(item, index)}
-						aria-label={'Download ' + label} target="_blank" rel="noopener noreferrer">Download</a>
+						aria-label={'Download ' + name} target="_blank" rel="noopener noreferrer">Download</a>
 				</div>
 			</div>
 		{/each}
@@ -221,7 +233,7 @@
 						{/if}
 					</video>
 				{:else}
-					<img src={selectedMedia.url} alt={selectedMedia.alt || selectedMedia.caption || 'Image'} />
+					<img src={branding.length ? file : selectedMedia.url} alt={selectedMedia.alt || selectedMedia.caption || 'Image'} />
 				{/if}
 			{/key}
 			<div aria-live="polite" aria-atomic="true">
@@ -242,72 +254,59 @@
 <style>
 	.media-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-		gap: 16px;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, max(280px, 26%)), 1fr));
+		gap: 1.25rem;
 	}
-
+	.branding {
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, max(135px, 18%)), 1fr));
+		gap: clamp(.75rem, 2vw, 1.5rem);
+	}
+	.asset { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 	.media-item {
 		display: block;
 		width: 100%;
-		background: none;
-		border: 1px solid var(--color-border);
+		background: var(--pk-surface, #f3f5f7);
+		border: 0;
+		border-radius: var(--pk-radius, 5px);
+		aspect-ratio: 16 / 9;
 		padding: 0;
-		cursor: pointer;
-		transition: transform 0.2s, box-shadow 0.2s;
+		cursor: zoom-in;
 		overflow: hidden;
-	}
-
-	.media-item:hover {
-		transform: translateY(-4px);
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-	}
-
-	.media-item img {
-		width: 100%;
-		height: 200px;
-		object-fit: cover;
-		display: block;
-	}
-
-	.media-video {
-		display: block;
 		position: relative;
-		width: 100%;
-		height: 200px;
-		overflow: hidden;
-		background: black;
 	}
-
-	.media-video video {
+	.branding .media-item { aspect-ratio: 4 / 3; }
+	.brand .media-item {
+		background: repeating-conic-gradient(#dfe4ea 0 25%, #f1f3f6 0 50%) 0 0 / 20px 20px;
+	}
+	.brand .media-item img { padding: 8%; box-sizing: border-box; }
+	.media-item img, .media-item video {
+		position: absolute;
+		inset: 0;
 		width: 100%;
 		height: 100%;
-		object-fit: cover;
-		display: block;
+		object-fit: contain;
 	}
-
 	.media-badge {
 		position: absolute;
-		top: 12px;
-		left: 12px;
-		padding: 4px 8px;
-		font-size: 0.75rem;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
+		top: .5rem;
+		left: .5rem;
 		color: white;
-		background: rgba(0, 0, 0, 0.7);
-		border-radius: 999px;
-		pointer-events: none;
+		background: #000b;
+		padding: .25rem .5rem;
 	}
-
-
 	.media-caption {
 		display: flex;
+		align-items: start;
 		justify-content: space-between;
-		gap: 8px;
-		padding-top: 8px;
-		font-size: 0.9375rem;
-		color: var(--color-secondary);
+		flex-wrap: wrap;
+		gap: .5rem;
+		font-size: .9375rem;
 	}
+	.media-caption div { padding-top: .5rem; }
+	.media-caption small { display: block; font-size: .875rem; color: var(--pk-muted, #526174); }
+	.media-caption a, .controls a { min-height: 44px; display: inline-flex; align-items: center; }
+	.branding .media-caption { flex: 1; flex-direction: column; gap: 0; }
+	.branding .media-caption a { margin-top: auto; }
 
 	dialog {
 		padding: 0;
@@ -324,6 +323,7 @@
 	}
 
 	dialog button {
+		min-height: 44px;
 		color: inherit;
 		background: #263747;
 		font: inherit;
@@ -366,12 +366,5 @@
 
 	.controls a {
 		color: white;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.media-item:hover {
-			transform: none;
-			transition: none;
-		}
 	}
 </style>

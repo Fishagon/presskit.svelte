@@ -1,4 +1,4 @@
-import type { SteamAssets, LogoAsset } from './types';
+import type { SteamAssets, LogoAsset, SteamAssetDetails } from './types';
 
 /** Prefix includes the public directory and filename stem, without the trailing underscore. */
 export function steamAssetsFromPrefix(prefix: string): SteamAssets {
@@ -26,12 +26,13 @@ const labels: Record<keyof SteamAssets, string> = {
         keyArt: 'Key art'
 };
 
-export function steamArtwork(assets: SteamAssets): LogoAsset[] {
+export function steamArtwork(assets: SteamAssets, details: SteamAssetDetails = {}): LogoAsset[] {
         const items: LogoAsset[] = [];
         for (const key of Object.keys(labels) as (keyof SteamAssets)[]) {
                 const url = assets[key];
                 if (url) {
                         items.push({
+                                ...details[key],
                                 url,
                                 type: key === 'logo' || key === 'icon' ? key : 'artwork',
                                 label: labels[key]

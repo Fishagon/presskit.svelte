@@ -49,7 +49,17 @@ export interface PresskitMetadata {
         url?: string;
 }
 
-export interface MediaItem {
+export interface AssetDetails {
+        thumbnail?: string;
+        width?: number;
+        height?: number;
+        format?: string;
+        size?: string;
+}
+
+export type SteamAssetDetails = Partial<Record<keyof SteamAssets, AssetDetails>>;
+
+export interface MediaItem extends AssetDetails {
         url: string;
         downloadUrl?: string;
         filename?: string;
@@ -57,7 +67,6 @@ export interface MediaItem {
         captionsLanguage?: string;
         captionsLabel?: string;
         type?: 'image' | 'video';
-        thumbnail?: string;
         poster?: string;
         caption?: string;
         alt?: string;
@@ -94,6 +103,8 @@ export interface PressQuote {
 }
 
 export interface Feature {
+        image?: string;
+        alt?: string;
         title: string;
         description: string;
 }
@@ -106,6 +117,7 @@ export interface TeamMember {
 }
 
 export interface Project {
+        steamAssetDetails?: SteamAssetDetails;
         title: string;
         url: string;
         description?: string;
@@ -130,11 +142,8 @@ export interface AdditionalLink {
         description?: string;
 }
 
-export interface LogoAsset {
+export interface LogoAsset extends AssetDetails {
         url: string;
-        width?: number;
-        height?: number;
-        format?: string;
         alt?: string;
         variant?: string;
         type: 'logo' | 'icon' | 'artwork';

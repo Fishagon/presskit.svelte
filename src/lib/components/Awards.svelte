@@ -37,26 +37,26 @@
 
 	.award-item {
 		padding: 16px;
-		background: #F8F9FA;
-		border-left: 4px solid var(--color-accent);
+		background: var(--pk-surface, #f3f5f7);
+		border-left: 4px solid var(--pk-link, var(--color-accent));
 	}
 
 	.award-title {
 		font-size: 1.125rem;
 		font-weight: 600;
-		color: var(--color-primary);
+		color: var(--pk-heading, var(--color-primary));
 		margin-bottom: 8px;
 	}
 
 	.award-description {
-		color: var(--color-text);
+		color: var(--pk-text, var(--color-text));
 		line-height: 1.6;
 		margin-bottom: 8px;
 	}
 
 	.award-date {
 		font-size: 0.875rem;
-		color: var(--color-secondary);
+		color: var(--pk-muted, var(--color-secondary));
 		font-style: italic;
 	}
 </style>

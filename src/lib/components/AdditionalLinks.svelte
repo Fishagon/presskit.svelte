@@ -30,12 +30,12 @@
 
 	.link-item {
 		padding: 16px;
-		background: #F8F9FA;
-		border-left: 3px solid var(--color-accent);
+		background: var(--pk-surface, #f3f5f7);
+		border-left: 3px solid var(--pk-link, var(--color-accent));
 	}
 
 	.link-title {
-		color: var(--color-accent);
+		color: var(--pk-link, var(--color-accent));
 		text-decoration: none;
 		font-size: 1.125rem;
 		font-weight: 600;
@@ -49,7 +49,7 @@
 
 	.link-description {
 		margin: 0;
-		color: var(--color-secondary);
+		color: var(--pk-muted, var(--color-secondary));
 		font-size: 0.875rem;
 		line-height: 1.5;
 	}

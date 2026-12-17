@@ -18,13 +18,13 @@
 	}
 
 	.about-content {
-		max-width: 800px;
-		line-height: 1.8;
-		font-size: 1.125rem;
+		max-width: 72ch;
+		line-height: 1.6;
+		font-size: clamp(1rem, 1.3vw, 1.125rem);
 	}
 
 	.about-content :global(p) {
-		margin-bottom: 1rem;
+		margin: 0 0 1rem;
 	}
 
 	.about-content :global(ul),

@@ -85,10 +85,4 @@
 		grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
 		gap: 24px;
 	}
-
-	.contact-item {
-		padding: 16px;
-		background: #F8F9FA;
-		border-left: 3px solid var(--color-accent);
-	}
 </style>

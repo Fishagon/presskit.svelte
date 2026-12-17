@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { downloadAssetsAsZip, type ZipSource } from '../utils/archive';
 
+	export let size = '';
 	export let label: string;
 	export let archiveName: string;
 	export let sources: ZipSource[] = [];
@@ -39,10 +40,11 @@
 {#if zipUrl || sources.length}
 	<div class="zip-control">
 		{#if zipUrl}
-			<a class="zip-download-button" href={zipUrl} download>{label}</a>
+			<a class="zip-download-button" href={zipUrl} download>{label} <small>ZIP{size ? ' · ' + size : ''}</small></a>
 		{:else}
-			<button type="button" class="zip-download-button" disabled={busy} on:click={download}>
+			<button type="button" class="zip-download-button" aria-disabled={busy} on:click={download}>
 				{busy ? progress : error ? 'Retry — ' + label : label}
+				{#if !busy} <small>ZIP{size ? ' · ' + size : ''}</small>{/if}
 			</button>
 			<span role="status" class="progress">{progress}</span>
 			{#if error}<span role="alert">{error}</span>{/if}
@@ -62,20 +64,27 @@
 
 	.zip-download-button {
 		display: inline-block;
-		background: var(--color-primary, #2c3e50);
-		color: white;
-		border: 1px solid currentColor;
-		border-radius: 4px;
+		background: var(--pk-primary, #203952);
+		color: var(--presskit-on-primary, white);
+		border: none;
+		border-radius: var(--pk-radius, 5px);
 		font: inherit;
 		font-weight: 600;
-		padding: 10px 18px;
+		font-size: .9375rem;
+		min-height: 44px;
+		padding: 10px 14px;
 		cursor: pointer;
 		text-align: center;
 		text-decoration: none;
 	}
 
-	.zip-download-button:hover { text-decoration: underline; }
-	.zip-download-button:disabled { cursor: progress; }
+	.zip-download-button:hover { background: var(--presskit-primary-hover, #12273c); }
+	.zip-download-button[aria-disabled=true] { cursor: progress; }
+	small { font-size: .875rem; font-weight: 400; }
+	[role=alert] { max-width: 28rem; max-height: 6rem; overflow: auto; }
+	@media (max-width: 480px) {
+		.zip-download-button { font-size: .875rem; padding-inline: .5rem; }
+	}
 	.progress {
 		position: absolute;
 		width: 1px;

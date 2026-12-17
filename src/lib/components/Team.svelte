@@ -37,25 +37,25 @@
 
 	.team-member {
 		padding: 16px;
-		border: 1px solid var(--color-border);
-		background: #F8F9FA;
+		border: 1px solid var(--pk-border, var(--color-border));
+		background: var(--pk-surface, #f3f5f7);
 	}
 
 	.member-name {
 		font-weight: 600;
 		font-size: 1.125rem;
-		color: var(--color-primary);
+		color: var(--pk-heading, var(--color-primary));
 		margin-bottom: 4px;
 	}
 
 	.member-role {
-		color: var(--color-secondary);
+		color: var(--pk-muted, var(--color-secondary));
 		font-size: 0.875rem;
 		margin-bottom: 4px;
 	}
 
 	.member-type {
-		color: var(--color-accent);
+		color: var(--pk-link, var(--color-accent));
 		font-size: 0.75rem;
 		text-transform: uppercase;
 		letter-spacing: 0.5px;

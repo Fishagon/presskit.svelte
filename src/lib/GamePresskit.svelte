@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type {
 		AdditionalLink, Award, BannerImage, Credit, Feature, GameInfo, LogoAsset,
-		MediaItem, PresskitMetadata, PressQuote, SteamAssets, VideoEmbed as Video
+		MediaItem, PresskitMetadata, PressQuote, SteamAssets, SteamAssetDetails, VideoEmbed as Video
 	} from './types';
 	import { steamArtwork } from './steam';
 	import Awards from './components/Awards.svelte';
@@ -16,6 +16,7 @@
 	import { contactFacts, descriptionText, factsheetText, sectionsFor, type Fact } from './utils/presskit';
 
 	export let game: GameInfo;
+	export let steamAssetDetails: SteamAssetDetails = {};
 	export let steamAssets: SteamAssets = {};
 	export let features: Feature[] = [];
 	export let credits: Credit[] = [];
@@ -39,13 +40,19 @@
 	export let quotes: PressQuote[] = [];
 	export let additionalLinks: AdditionalLink[] = [];
 	export let pressReleases: AdditionalLink[] = [];
+	export let showNavigation = true;
+	export let backLink: AdditionalLink | undefined = undefined;
+	export let pressKitZipSize = '';
+	export let mediaZipSize = '';
+	export let videoZipSize = '';
+	export let artworkZipSize = '';
 	export let showSidebar = false;
 	export let plainText = false;
 
 	$: hero = banner || (steamAssets.libraryHero ? { url: steamAssets.libraryHero } : undefined);
 	$: logo = game.logo || steamAssets.logo || (hero ? undefined :
 		steamAssets.headerCapsule || steamAssets.mainCapsule || steamAssets.smallCapsule);
-	$: allArtwork = [...artwork, ...steamArtwork(steamAssets).filter(
+	$: allArtwork = [...artwork, ...steamArtwork(steamAssets, steamAssetDetails).filter(
 		item => !artwork.some(custom => custom.url === item.url)
 	)];
 
@@ -54,7 +61,6 @@
 		{ label: 'Title', value: game.title },
 		{ label: 'Developer', value: game.developer, url: game.developerUrl },
 		{ label: 'Publisher', value: game.publisher, url: game.publisherUrl },
-		...contactFacts(game.contact),
 		{ label: 'Review copies', value: reviewKeyUrl && 'Request a review key', url: reviewKeyUrl },
 		{ label: 'Embargo', value: embargo },
 		{ label: 'Release date', value: game.releaseDate },
@@ -65,12 +71,13 @@
 		{ label: 'Price', value: game.price },
 		{ label: 'Website', value: game.website, url: game.website },
 		...(game.stores ?? []).map(store => ({ label: 'Store', value: store.title, url: store.url })),
+		...contactFacts(game.contact),
 		{ label: 'Last updated', value: lastUpdated }
 	];
 
 	$: sections = sectionsFor([
 		['factsheet', 'Factsheet', true],
-		['description', 'Description', true],
+		['description', 'Description', game.description],
 		['features', 'Features', features.length],
 		['long-description', 'Full Description', description],
 		['history', 'History', history],
@@ -84,7 +91,7 @@
 		['creator-policy', 'Creator Policy', creatorPolicy],
 		['developer', 'About the Developer', developerBio],
 		['credits', 'Credits', credits.length],
-		['contact', 'Contact', game.contact]
+		['contact', 'Contact', game.contact && Object.values(game.contact).some(Boolean)]
 	]);
 
 	$: summary = descriptionText([['', game.description]], plainText);
@@ -114,39 +121,42 @@
 	steamLogo={!game.logo}
 	{metadata}
 	{summary}
-	{showSidebar}
+	{showSidebar} {showNavigation} {backLink} {pressKitZipSize}
 	{sections}
 	{facts}
 	{sources}
 	{pressKitZipUrl}
 >
-	<div slot="intro">
-		<div id="description">
-			<About title="About {game.title}" content={game.description} {plainText} />
-		</div>
+	<svelte:fragment slot="intro">
+		{#if game.description}
+			<div id="description">
+				<About title="About {game.title}" content={game.description} {plainText} />
+			</div>
+		{/if}
+	</svelte:fragment>
 
-		{#if features.length}
-			<section class="presskit-section" id="features">
-				<h2 class="presskit-section-title">Features</h2>
-				<div class="features-grid">
-					{#each features as feature}
-						<div class="feature-item">
-							<h3>{feature.title}</h3>
-							<p>{feature.description}</p>
-						</div>
-					{/each}
-				</div>
-			</section>
-		{/if}
-		{#if description}
-			<div id="long-description"><About title="Full Description" content={description} {plainText} /></div>
-		{/if}
-	</div>
+	{#if features.length}
+		<section class="presskit-section" id="features">
+			<h2 class="presskit-section-title">Features</h2>
+			<div class="features-grid">
+				{#each features as feature}
+					<div class="feature-item">
+						{#if feature.image}<img src={feature.image} alt={feature.alt || ''} loading="lazy" />{/if}
+						<h3>{feature.title}</h3>
+						<p>{feature.description}</p>
+					</div>
+				{/each}
+			</div>
+		</section>
+	{/if}
+	{#if description}
+		<div id="long-description"><About title="Full Description" content={description} {plainText} /></div>
+	{/if}
 	{#if history}
 		<div id="history"><About title="History" content={history} {plainText} /></div>
 	{/if}
 
-	<PresskitMedia name={game.title} {media} {mediaZipUrl} {videos} {videoZipUrl}
+	<PresskitMedia name={game.title} {media} {mediaZipUrl} {mediaZipSize} {videoZipSize} {artworkZipSize} {videos} {videoZipUrl}
 		artwork={allArtwork} {artworkZipUrl} />
 
 	{#if quotes.length}
@@ -170,7 +180,7 @@
 	{#if credits.length}
 		<div id="credits"><Credits {credits} /></div>
 	{/if}
-	{#if game.contact}
+	{#if game.contact && Object.values(game.contact).some(Boolean)}
 		<div id="contact"><ContactInfo contact={game.contact} /></div>
 	{/if}
 </PresskitLayout>
@@ -178,24 +188,10 @@
 <style>
 	.features-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-		gap: 24px;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, max(260px, 26%)), 1fr));
+		gap: 1rem clamp(1rem, 3vw, 3rem);
 	}
-
-	.feature-item {
-		padding: 20px;
-		border: 1px solid var(--color-border);
-		background: #f8f9fa;
-	}
-
-	.feature-item h3 {
-		color: var(--color-primary);
-		font-size: 1.25rem;
-		font-weight: 600;
-		margin: 0 0 8px;
-	}
-
-	.feature-item p {
-		margin: 0;
-	}
+	.feature-item img { width: 100%; aspect-ratio: 16/9; object-fit: contain; }
+	h3 { margin: 0 0 .3rem; font-size: 1.2rem; line-height: 1.3; }
+	p { margin: 0; max-width: 72ch; }
 </style>

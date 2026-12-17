@@ -37,15 +37,16 @@
 <div class="presskit-container">
         <div class="demo-header">
                 <h1>presskit.svelte</h1>
-                <p>Explore two fictional press kits with downloadable artwork, screenshots and a captioned trailer.</p>
+                <p>Explore fictional press kits with downloadable artwork, screenshots and a captioned trailer.</p>
                 
                 <nav class="demo-nav">
-                        <a href={studioHref} class="nav-link">Studio Demo</a>
-                        <a href={gameHref} class="nav-link">Game Demo</a>
+                        <a href={studioHref} class="nav-link">Studio with sidebar</a>
+                        <a href={gameHref} class="nav-link">Full game</a>
+                        <a href="{base}/minimal" class="nav-link">Minimal game</a>
                 </nav>
         </div>
 
-        <div class="presskit-grid" style="padding: 24px;">
+        <div class="presskit-grid" style="padding-block: 24px;">
                 <section class="presskit-section">
                         <h2 class="presskit-section-title">Features</h2>
                         <div class="features-list">
@@ -132,6 +133,7 @@
         }
 
         .presskit-grid, .presskit-section {
+                gap: 2rem;
                 min-width: 0;
                 grid-template-columns: minmax(0, 1fr);
         }
@@ -149,13 +151,14 @@
         }
 
         .demo-nav {
+                flex-wrap: wrap;
                 display: flex;
                 gap: 16px;
                 justify-content: center;
         }
 
         .nav-link {
-                background: var(--color-accent);
+                background: var(--pk-link);
                 color: white;
                 padding: 12px 24px;
                 text-decoration: none;
@@ -177,7 +180,7 @@
         .feature-box {
                 background: #F8F9FA;
                 padding: 24px;
-                border-left: 3px solid var(--color-accent);
+                border-left: 3px solid var(--pk-link);
         }
 
         .feature-box h3 {
@@ -187,7 +190,7 @@
         }
 
         .feature-box p {
-                color: var(--color-text);
+                color: var(--pk-text);
                 margin: 0;
                 line-height: 1.6;
         }
@@ -211,7 +214,7 @@
 
         .component-card {
                 background: #FFFFFF;
-                border: 1px solid var(--color-border);
+                border: 1px solid var(--pk-border);
                 padding: 24px;
                 border-radius: 4px;
         }
@@ -223,7 +226,7 @@
 
         .component-card p {
                 margin: 0;
-                color: var(--color-text);
+                color: var(--pk-text);
                 line-height: 1.6;
         }
 

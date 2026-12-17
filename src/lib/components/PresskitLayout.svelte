@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { BannerImage, PresskitMetadata } from '../types';
+	import SectionNav from './SectionNav.svelte';
+	import type { AdditionalLink, BannerImage, PresskitMetadata } from '../types';
 	import type { Fact, Section } from '../utils/presskit';
 	import type { ZipSource } from '../utils/archive';
 	import Sidebar from './Sidebar.svelte';
@@ -15,6 +16,10 @@
 	export let steamLogo = false;
 	export let metadata: PresskitMetadata | undefined = undefined;
 	export let summary: string;
+	export let showNavigation: boolean;
+	export let backLink: AdditionalLink | undefined;
+	export let pressKitZipSize: string;
+	let barHeight = 76;
 	export let showSidebar: boolean;
 	export let sections: Section[];
 	export let facts: Fact[];
@@ -43,7 +48,7 @@
 	{/if}
 </svelte:head>
 
-<div class="presskit-container">
+<div class="presskit-container" style:--pk-bar={barHeight + "px"}>
 	<header
 		class="presskit-header"
 		class:has-banner={!!banner}
@@ -72,18 +77,21 @@
 		</div>
 	</header>
 
+	<div class="bar" bind:offsetHeight={barHeight}>
+		<div class="presskit-grid actions">
+			{#if showNavigation && !showSidebar}<SectionNav {sections} />{/if}
+			<ZipDownload label="Download Press Kit" archiveName={name + ' press kit'}
+				zipUrl={pressKitZipUrl} size={pressKitZipSize} {sources} />
+		</div>
+	</div>
+	{#if backLink}<div class="presskit-grid"><a class="presskit-link parent" href={backLink.url}>← {backLink.title}</a></div>{/if}
+
 	<div class="presskit-grid" class:with-sidebar={showSidebar}>
 		{#if showSidebar}<Sidebar {sections} />{/if}
 		<div class="presskit-main-content">
-			<div class="two-column-layout">
+			<div class="two-column-layout" class:split={sections.some(section => section.id === "description")}>
 				<section class="presskit-section" id="factsheet">
 					<h2 class="presskit-section-title">Factsheet</h2>
-					<ZipDownload
-						label="Download press kit"
-						archiveName={name + ' press kit'}
-						zipUrl={pressKitZipUrl}
-						{sources}
-					/>
 					<dl class="presskit-info-grid">
 						{#each facts as fact}
 							{#if fact.value}
@@ -91,7 +99,7 @@
 									<dt class="presskit-info-label">{fact.label}</dt>
 									<dd class="presskit-info-value">
 										{#if fact.url}
-											<a href={fact.url} class="presskit-link">{fact.value}</a>
+											<a href={fact.url} class="presskit-link">{fact.label === "Website" ? "Official Website" : fact.value}{#if fact.label === "Website" || fact.label === "Store"} ↗{/if}</a>
 										{:else}
 											{fact.value}
 										{/if}
@@ -109,81 +117,50 @@
 </div>
 
 <style>
-	.presskit-grid.with-sidebar {
-		grid-template-columns: 250px minmax(0, 1fr);
-		gap: 32px;
-		align-items: start;
-	}
-
-	.presskit-main-content, .presskit-grid, .two-column-layout > * {
-		min-width: 0;
-		overflow-wrap: anywhere;
-	}
-
-	.two-column-layout {
+	.presskit-header {
+		position: relative;
+		background: var(--pk-primary);
+		color: var(--presskit-on-primary, white);
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
-		gap: 24px;
-	}
-
-	.presskit-info-grid {
-		grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
-	}
-
-	.presskit-info-item {
-		padding: 0;
-	}
-
-	.presskit-info-value {
-		margin: 0;
-	}
-
-	.presskit-logo {
-		max-width: 100%;
-		height: auto;
-		display: block;
-	}
-
-	.presskit-header.has-banner {
-		text-shadow: 0 1px 6px #000;
-	}
-
-	.presskit-banner::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(90deg, rgb(0 0 0 / 60%), transparent);
-	}
-
-	.steam-hero {
-		box-sizing: border-box;
-		width: 100%;
-		grid-template-columns: minmax(0, 1fr);
-		aspect-ratio: 3840 / 1240;
-		min-height: 200px;
-		display: grid;
+		grid-template-columns: minmax(0,1fr);
 		align-items: center;
-		padding: 24px;
+		padding-block: clamp(2rem, 4vw, 4rem);
 	}
-
-	.steam-hero .presskit-grid {
-		width: 100%;
+	.presskit-banner { position: absolute; inset: 0; }
+	.presskit-banner img {
+		width: 100%; height: 100%;
+		object-fit: var(--presskit-banner-object-fit);
+		object-position: var(--presskit-banner-object-position);
 	}
-
-	.presskit-logo.steam-logo {
-		width: clamp(240px, 42vw, 540px);
+	.presskit-header .presskit-grid { position: relative; gap: .75rem; }
+	h1 { margin: 0; line-height: 1.15; font-size: clamp(2rem, 4vw, 3rem); }
+	.presskit-subtitle { margin: 0; font-size: 1.125rem; max-width: 72ch; }
+	.has-banner :is(h1:not(:has(img)), p) {
+		width: fit-content; padding: .2em .45em; background: #000b; color: white;
 	}
-
-	@media (max-width: 1024px) {
-		.presskit-grid.with-sidebar {
-			grid-template-columns: 200px minmax(0, 1fr);
-			gap: 24px;
-		}
+	.steam-hero { aspect-ratio: 3840/1240; width: 100%; min-height: 180px; padding-block: 1rem; }
+	.presskit-logo { max-width: 100%; height: auto; display: block; }
+	.steam-logo { width: clamp(200px, 40vw, 510px); aspect-ratio: 2/1; object-fit: contain; object-position: left; }
+	.bar { background: var(--pk-bg); border-bottom: 1px solid var(--pk-border); position: sticky; top: 0; z-index: 3; }
+	.bar .actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; align-items: center; padding-block: .5rem; }
+	.actions > :global(.zip-control) { margin-left: auto; }
+	.parent { padding-top: 1rem; justify-self: start; }
+	.presskit-grid.with-sidebar { grid-template-columns: 210px minmax(0, 1fr); gap: 2rem; align-items: start; }
+	.presskit-main-content { min-width: 0; container-type: inline-size; }
+	.two-column-layout { display: grid; gap: var(--pk-space); }
+	@container (min-width: 680px) {
+		.split { grid-template-columns: minmax(0,2fr) minmax(0,3fr); gap: 5%; }
 	}
-
-	@media (max-width: 768px) {
-		.presskit-grid.with-sidebar {
-			grid-template-columns: minmax(0, 1fr);
-		}
+	dl, dd { margin: 0; }
+	.presskit-info-item {
+		display: grid;
+		grid-template-columns: min(36%, 8rem) minmax(0,1fr);
+		gap: .625rem;
+		font-size: .9375rem;
+		padding-block: .2rem;
 	}
+	@media (max-width: 900px) {
+		.presskit-grid.with-sidebar { grid-template-columns: minmax(0,1fr); gap: 0; }
+	}
+	@media (max-height: 440px) { .bar { position: relative; } }
 </style>

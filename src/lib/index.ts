@@ -19,6 +19,8 @@ export type {
         GameInfo,
         PresskitMetadata,
         SteamAssets,
+        AssetDetails,
+        SteamAssetDetails,
         ContactInfo as ContactInfoType,
         MediaItem,
         VideoEmbed as VideoEmbedType,

@@ -34,18 +34,18 @@
 
 	.credit-item {
 		padding: 12px;
-		background: #F8F9FA;
-		border-left: 2px solid var(--color-accent);
+		background: var(--pk-surface, #f3f5f7);
+		border-left: 2px solid var(--pk-link, var(--color-accent));
 	}
 
 	.credit-name {
 		font-weight: 600;
-		color: var(--color-primary);
+		color: var(--pk-heading, var(--color-primary));
 		margin-bottom: 4px;
 	}
 
 	.credit-role {
 		font-size: 0.875rem;
-		color: var(--color-secondary);
+		color: var(--pk-muted, var(--color-secondary));
 	}
 </style>

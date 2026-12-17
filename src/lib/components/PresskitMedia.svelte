@@ -6,6 +6,9 @@
 	import LogoIcon from './LogoIcon.svelte';
 	import ZipDownload from './ZipDownload.svelte';
 
+	export let videoZipSize = '';
+	export let artworkZipSize = '';
+	export let mediaZipSize = '';
 	export let name: string;
 	export let studio = false;
 	export let media: MediaItem[];
@@ -21,36 +24,34 @@
 
 {#if videos.length || videoZipUrl}
 	<div id={studio ? 'videos' : 'trailers'}>
-		{#if videos.length}
-			<VideoEmbed title={studio ? 'Videos' : 'Trailers & Gameplay'} {videos} filenamePrefix={name} />
-		{/if}
-		<ZipDownload
-			label={videoZipUrl || allVideosAvailable ? 'Download all videos as ZIP' : 'Download available videos as ZIP'}
-			archiveName={name + ' videos'}
-			zipUrl={videoZipUrl}
-			sources={videoSources}
-		/>
+		<VideoEmbed title={studio ? 'Videos' : 'Trailers & Gameplay'} {videos} filenamePrefix={name}>
+			<ZipDownload size={videoZipSize}
+				label={videoZipUrl || allVideosAvailable ? 'Download Videos' : 'Download Available Videos'}
+				archiveName={name + ' videos'}
+				zipUrl={videoZipUrl}
+				sources={videoSources}
+			/>
+		</VideoEmbed>
 	</div>
 {/if}
 
 {#if media.length || mediaZipUrl}
 	<div id={studio ? 'images' : 'screenshots'}>
-		{#if media.length}
-			<MediaGallery title={studio ? 'Images' : 'Screenshots'} {media} filenamePrefix={name} />
-		{/if}
-		<ZipDownload
-			label="Download all images as ZIP"
-			archiveName={name + (studio ? ' images' : ' screenshots')}
-			zipUrl={mediaZipUrl}
-			sources={mediaItemsToZipSources(media)}
-		/>
+		<MediaGallery title={studio ? 'Images' : 'Screenshots'} {media} filenamePrefix={name}>
+			<ZipDownload size={mediaZipSize}
+				label={studio ? 'Download Images' : 'Download Screenshots'}
+				archiveName={name + (studio ? ' images' : ' screenshots')}
+				zipUrl={mediaZipUrl}
+				sources={mediaItemsToZipSources(media)}
+			/>
+		</MediaGallery>
 	</div>
 {/if}
 
 {#if artwork.length || artworkZipUrl}
 	<div id={studio ? 'logo' : 'artwork'}>
 		<LogoIcon
-			title={studio ? 'Logo & Icon' : 'Artwork'}
+			title={studio ? 'Logos & Icons' : 'Logos & Artwork'} zipSize={artworkZipSize}
 			assets={artwork}
 			zipUrl={artworkZipUrl}
 			archiveName={name + (studio ? ' logos' : ' artwork')}

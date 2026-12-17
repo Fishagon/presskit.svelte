@@ -32,6 +32,12 @@
 	export let quotes: PressQuote[] = [];
 	export let additionalLinks: AdditionalLink[] = [];
 	export let pressReleases: AdditionalLink[] = [];
+	export let showNavigation = true;
+	export let backLink: AdditionalLink | undefined = undefined;
+	export let pressKitZipSize = '';
+	export let mediaZipSize = '';
+	export let videoZipSize = '';
+	export let logoZipSize = '';
 	export let showSidebar = false;
 	export let plainText = false;
 
@@ -59,7 +65,7 @@
 		['press-releases', 'Press Releases', pressReleases.length],
 		['links', 'Additional Links', additionalLinks.length],
 		['team', 'Team', team.length],
-		['contact', 'Contact', studio.contact]
+		['contact', 'Contact', studio.contact && Object.values(studio.contact).some(Boolean)]
 	]);
 
 	$: sources = pressKitZipUrl ? [] : pressKitSources({
@@ -80,7 +86,7 @@
 	{banner}
 	{metadata}
 	summary={studio.description}
-	{showSidebar}
+	{showSidebar} {showNavigation} {backLink} {pressKitZipSize}
 	{sections}
 	{facts}
 	{sources}
@@ -98,7 +104,7 @@
 		<div id="projects"><Projects {projects} /></div>
 	{/if}
 
-	<PresskitMedia studio name={studio.name} {media} {mediaZipUrl} {videos} {videoZipUrl}
+	<PresskitMedia studio name={studio.name} {media} {mediaZipUrl} {mediaZipSize} {videoZipSize} artworkZipSize={logoZipSize} {videos} {videoZipUrl}
 		artwork={logos} artworkZipUrl={logoZipUrl} />
 
 	{#if quotes.length}
@@ -113,7 +119,7 @@
 	{#if team.length}
 		<div id="team"><Team members={team} /></div>
 	{/if}
-	{#if studio.contact}
+	{#if studio.contact && Object.values(studio.contact).some(Boolean)}
 		<div id="contact"><ContactInfo contact={studio.contact} /></div>
 	{/if}
 </PresskitLayout>

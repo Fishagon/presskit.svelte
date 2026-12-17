@@ -9,7 +9,8 @@
 	<h2 class="presskit-section-title">{title}</h2>
 	<ul class="projects-list">
 		{#each projects as project}
-			{@const capsule = project.steamAssets?.smallCapsule || project.steamAssets?.headerCapsule || project.steamAssets?.mainCapsule}
+			{@const key = project.steamAssets?.smallCapsule ? 'smallCapsule' : project.steamAssets?.headerCapsule ? 'headerCapsule' : 'mainCapsule'}
+			{@const capsule = project.steamAssetDetails?.[key]?.thumbnail || project.steamAssets?.[key]}
 			<li class="project-item">
 				<a href={project.url} class="project-link">
 					{#if capsule}
@@ -34,7 +35,7 @@
 
 	.project-item {
 		padding: 12px 0;
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: 1px solid var(--pk-border, var(--color-border));
 	}
 
 	.project-item:last-child {
@@ -42,7 +43,7 @@
 	}
 
 	.project-link {
-		color: var(--color-accent);
+		color: var(--pk-link, var(--color-accent));
 		text-decoration: none;
 		font-size: 1.125rem;
 		font-weight: 600;
@@ -51,6 +52,9 @@
 	.project-link img {
 		display: block;
 		width: min(100%, 231px);
+		aspect-ratio: 2 / 1;
+		object-fit: contain;
+		object-position: left;
 		margin-bottom: 8px;
 	}
 
@@ -60,7 +64,7 @@
 
 	.project-description {
 		margin: 8px 0 0 0;
-		color: var(--color-secondary);
+		color: var(--pk-muted, var(--color-secondary));
 		font-size: 0.875rem;
 	}
 </style>
