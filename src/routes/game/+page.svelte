@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { base } from '$app/paths';
 	import { GamePresskit, type GameInfo } from '$lib';
-	import { assets, studioUrl, contact, artwork, bio, media, videos, steamAssets, team, metadata, lastUpdated, pressReleases } from '../demo';
+	import { assets, studioUrl, contact, artwork, bio, media, gifs, videos, steamAssets, team, metadata, lastUpdated, pressReleases } from '../demo';
 
 	const game: GameInfo = {
 		title: 'Driftlight',
@@ -17,7 +17,7 @@
 </script>
 
 <GamePresskit
-	{game} steamAssets={{ ...steamAssets, keyArt: assets + '/2.jpg' }} {artwork} {media} {videos} {lastUpdated} {pressReleases}
+	{game} steamAssets={{ ...steamAssets, keyArt: assets + '/2.jpg' }} {artwork} {videos} {gifs} {media} {lastUpdated} {pressReleases}
 	metadata={metadata(game.title)} plainText
 	backLink={{ title: 'Skyloom press kit', url: studioUrl }}
 	steamAssetDetails={{ keyArt: { thumbnail: assets + '/2-small.jpg', size: '137 kB' } }}

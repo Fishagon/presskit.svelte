@@ -1,4 +1,4 @@
-import type { AdditionalLink, ContactInfo } from '../types';
+import type { AdditionalLink, ContactInfo, MediaItem } from '../types';
 import { htmlToPlainText } from './archive.js';
 
 export interface Fact {
@@ -26,6 +26,15 @@ export function contactFacts(contact?: ContactInfo): Fact[] {
 		{ label: 'Instagram', value: contact.instagram, url: contact.instagram },
 		{ label: 'Discord', value: contact.discord, url: contact.discord }
 	];
+}
+
+export function gifLinks(gifs: MediaItem[], zipUrl?: string): AdditionalLink[] {
+	const links = gifs.map((item, index) => ({
+		title: 'Gameplay GIFs - ' + (item.caption || item.alt || item.filename || (index + 1)),
+		url: item.downloadUrl || item.url
+	}));
+	if (zipUrl) links.push({ title: 'Gameplay GIFs (ZIP)', url: zipUrl });
+	return links;
 }
 
 // Generate the downloadable text from the same facts shown on the page.

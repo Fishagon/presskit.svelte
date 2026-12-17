@@ -11,6 +11,9 @@
 	export let mediaZipSize = '';
 	export let name: string;
 	export let studio = false;
+	export let gifs: MediaItem[] = [];
+	export let gifsZipUrl: string | undefined = undefined;
+	export let gifsZipSize = '';
 	export let media: MediaItem[];
 	export let videos: Video[];
 	export let artwork: LogoAsset[];
@@ -18,13 +21,14 @@
 	export let videoZipUrl: string | undefined = undefined;
 	export let artworkZipUrl: string | undefined = undefined;
 
+	$: hasGifs = gifs.length > 0 || !!gifsZipUrl;
 	$: videoSources = videoEmbedsToZipSources(videos);
 	$: allVideosAvailable = videos.every(video => video.platform === 'local' || video.downloadUrl);
 </script>
 
 {#if videos.length || videoZipUrl}
 	<div id={studio ? 'videos' : 'trailers'}>
-		<VideoEmbed title={studio ? 'Videos' : 'Trailers & Gameplay'} {videos} filenamePrefix={name}>
+		<VideoEmbed title={hasGifs ? 'Trailers' : studio ? 'Videos' : 'Trailers & Gameplay'} {videos} filenamePrefix={name}>
 			<ZipDownload size={videoZipSize}
 				label={videoZipUrl || allVideosAvailable ? 'Download Videos' : 'Download Available Videos'}
 				archiveName={name + ' videos'}
@@ -35,11 +39,24 @@
 	</div>
 {/if}
 
+{#if hasGifs}
+	<div id="gifs">
+		<MediaGallery title="Gameplay GIFs" media={gifs} filenamePrefix={name} gameplayGifs>
+			<ZipDownload size={gifsZipSize}
+				label="Download GIFs"
+				archiveName={name + ' gifs'}
+				zipUrl={gifsZipUrl}
+				sources={mediaItemsToZipSources(gifs)}
+			/>
+		</MediaGallery>
+	</div>
+{/if}
+
 {#if media.length || mediaZipUrl}
 	<div id={studio ? 'images' : 'screenshots'}>
-		<MediaGallery title={studio ? 'Images' : 'Screenshots'} {media} filenamePrefix={name}>
+		<MediaGallery title={studio && !hasGifs ? 'Images' : 'Screenshots'} {media} filenamePrefix={name}>
 			<ZipDownload size={mediaZipSize}
-				label={studio ? 'Download Images' : 'Download Screenshots'}
+				label={studio && !hasGifs ? 'Download Images' : 'Download Screenshots'}
 				archiveName={name + (studio ? ' images' : ' screenshots')}
 				zipUrl={mediaZipUrl}
 				sources={mediaItemsToZipSources(media)}

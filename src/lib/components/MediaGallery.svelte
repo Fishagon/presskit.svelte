@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { extensionFromUrl } from '../utils/archive';
 	import type { MediaItem, LogoAsset } from '../types';
 	import { downloadName } from '../utils/media';
 
 	export let title = 'Screenshots';
 	export let media: MediaItem[] = [];
+	export let gameplayGifs = false;
 	export let filenamePrefix = '';
 
 	export let branding: LogoAsset[] = [];
@@ -18,6 +20,47 @@
 	const browser = typeof window !== 'undefined';
 	let lightbox: HTMLDialogElement;
 	let current = -1;
+	let motionAllowed = false;
+	let paused = false;
+	$: animate = motionAllowed && !paused;
+
+	onMount(() => {
+		if (!gameplayGifs) return;
+		const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const sync = () => {
+			motionAllowed = !preference.matches;
+			if (!motionAllowed) lightbox?.querySelector('video')?.pause();
+		};
+		sync();
+		preference.addEventListener('change', sync);
+		return () => preference.removeEventListener('change', sync);
+	});
+
+	// Gate autoplay on visibility so offscreen clips never start during hydration.
+	function loopPreview(video: HTMLVideoElement, enabled: boolean) {
+		let visible = typeof IntersectionObserver === 'undefined';
+		function sync() {
+			video.autoplay = enabled && visible;
+			if (video.autoplay) void video.play().catch(() => { /* Playback can be blocked or interrupted by scrolling. */ });
+			else video.pause();
+		}
+		const observer = visible ? undefined : new IntersectionObserver(entries => {
+			visible = entries[entries.length - 1].isIntersecting;
+			sync();
+		});
+		observer?.observe(video);
+		sync();
+		return {
+			update(value: boolean) {
+				enabled = value;
+				sync();
+			},
+			destroy() {
+				observer?.disconnect();
+				video.pause();
+			}
+		};
+	}
 	let selectedMedia: MediaItem | undefined;
 	$: selectedMedia = media[current];
 	$: if (lightbox?.open && !selectedMedia) lightbox.close();
@@ -45,7 +88,7 @@
 
 	function getName(item: MediaItem, index: number) {
 		if (branding.length) return '';
-		const kind = isVideo(item) ? 'video' : 'screenshot';
+		const kind = gameplayGifs ? 'gif' : isVideo(item) ? 'video' : 'screenshot';
 		return downloadName(item.downloadUrl || item.url, item.filename, filenamePrefix + ' ' + kind, index);
 	}
 
@@ -169,7 +212,7 @@
 	}
 
 
-	$: if (browser) {
+	$: if (browser && !gameplayGifs) {
 		media.forEach((item) => {
 			if (isVideo(item) && !item.thumbnail && !item.poster) {
 				void requestThumbnail(item);
@@ -181,17 +224,34 @@
 <svelte:window on:keydown={handleKeydown} />
 
 <section class="presskit-section">
-	<div class="presskit-heading"><h2 class="presskit-section-title">{title}</h2><slot /></div>
+	<div class="presskit-heading">
+		<h2 class="presskit-section-title">{title}</h2>
+		{#if gameplayGifs && motionAllowed && media.length}
+			<button class="presskit-link motion" type="button" on:click={() => paused = !paused}>
+				{paused ? 'Play previews' : 'Pause previews'}
+			</button>
+		{/if}
+		<slot />
+	</div>
 	<div class="media-grid" class:branding={branding.length > 0}>
 		{#each media as item, index}
 			{@const preview = item.thumbnail || item.poster || generatedThumbnails[item.url]}
-			{@const label = item.alt || item.caption || (isVideo(item) ? 'Video ' : 'Image ') + (index + 1)}
+			{@const label = item.alt || item.caption || (gameplayGifs ? 'Gameplay GIF ' : isVideo(item) ? 'Video ' : 'Image ') + (index + 1)}
 			{@const name = item.caption || label}
 			{@const brand = branding[index] && branding[index].type !== 'artwork'}
 			<div class="asset" class:brand>
 				<button class="media-item" on:click={() => openLightbox(index)} type="button"
 					aria-haspopup="dialog" aria-label={'Preview ' + name}>
-					{#if isVideo(item)}
+					{#if gameplayGifs && isVideo(item)}
+						{#key item.url}
+							<video use:loopPreview={animate && current < 0 && item.autoplay !== false}
+								src={item.url} poster={preview} muted loop playsinline preload={preview ? 'none' : 'metadata'}></video>
+						{/key}
+					{:else if gameplayGifs && animate && item.autoplay !== false}
+						<img src={item.url} alt={label} loading="lazy" />
+					{:else if gameplayGifs && !preview}
+						<span class="presskit-link">View GIF</span>
+					{:else if isVideo(item)}
 						<span class="media-video">
 							<video src={item.url} poster={preview} muted playsinline preload={preview ? "none" : "metadata"} autoplay={item.autoplay}></video>
 							<span class="media-badge">Video</span>
@@ -224,8 +284,9 @@
 						controls
 						playsinline
 						poster={selectedMedia.poster || selectedMedia.thumbnail || generatedThumbnails[selectedMedia.url]}
-						muted={selectedMedia.autoplay ?? false}
-						autoplay={selectedMedia.autoplay}
+						loop={gameplayGifs}
+						muted={gameplayGifs || (selectedMedia.autoplay ?? false)}
+						autoplay={gameplayGifs ? animate && selectedMedia.autoplay !== false : selectedMedia.autoplay}
 					>
 						{#if selectedMedia.captionsUrl}
 							<track kind="captions" src={selectedMedia.captionsUrl}
@@ -252,6 +313,13 @@
 </dialog>
 
 <style>
+	.motion {
+		border: 0;
+		background: transparent;
+		font: inherit;
+		min-height: 44px;
+		cursor: pointer;
+	}
 	.media-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, max(280px, 26%)), 1fr));

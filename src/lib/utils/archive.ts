@@ -1,7 +1,7 @@
 import type { MediaItem, LogoAsset, VideoEmbed, SteamAssets } from '../types';
 import { steamArtwork } from '../steam.js';
 
-type Folder = 'Screenshots' | 'Images' | 'Trailers' | 'Videos' | 'Logos' | 'KeyArt' | 'Steam';
+type Folder = 'GIFs' | 'Screenshots' | 'Images' | 'Trailers' | 'Videos' | 'Logos' | 'KeyArt' | 'Steam';
 type AssetSource = { url: string; name?: string; folder?: Folder };
 export type ZipSource = AssetSource | { name: string; text: string };
 
@@ -170,6 +170,7 @@ export function logoAssetsToZipSources(assets: LogoAsset[]): AssetSource[] {
 export function pressKitSources(options: {
         factsheet: string;
         description: string;
+        gifs?: MediaItem[];
         media?: MediaItem[];
         mediaFolder?: 'Screenshots' | 'Images';
         videos?: VideoEmbed[];
@@ -185,6 +186,9 @@ export function pressKitSources(options: {
         ];
         for (const item of mediaItemsToZipSources(options.media ?? [])) {
                 sources.push({ ...item, folder: options.mediaFolder ?? 'Screenshots' });
+        }
+        for (const item of mediaItemsToZipSources(options.gifs ?? [])) {
+                sources.push({ ...item, folder: 'GIFs' });
         }
         for (const item of videoEmbedsToZipSources(options.videos ?? [])) {
                 sources.push({ ...item, folder: options.videoFolder ?? 'Trailers' });

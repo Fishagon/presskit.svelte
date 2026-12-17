@@ -33,7 +33,12 @@ Place downloadable files under your site's static directory. Use the correct dep
   {game} plainText
   metadata={{ image: 'https://driftlight.example/cover.jpg' }}
   media={[{ url: '/flight.jpg', thumbnail: '/preview.jpg', alt: 'Balloon over a forest' }]}
-  videos={[{ platform: 'local', url: '/flight.mp4', captionsUrl: '/flight.vtt' }]}
+  videos={[{ title: 'Official Trailer', platform: 'local', url: '/flight.mp4', captionsUrl: '/flight.vtt' }]}
+  gifs={[
+    { url: '/daybreak.mp4', poster: '/daybreak.webp', caption: 'Daybreak' },
+    { url: '/ridge.webm', thumbnail: '/ridge.webp', caption: 'Copper Ridge' },
+    { url: '/night.gif', caption: 'Night flight' }
+  ]}
   artwork={[{ type: 'logo', url: '/logo.svg', variant: 'Dark' }]}
 />
 ```
@@ -93,6 +98,8 @@ Only `game` or `studio` is required. Arrays default to empty and optional sectio
 | `pressReleases`, `additionalLinks` | Arrays of `{ title, url, description? }`. |
 | `quotes: PressQuote[]` | Quote, author, source and optional score and URL. |
 | `media: MediaItem[]`, `videos: VideoEmbedType[]` | Gallery and trailers. |
+| `gifs: MediaItem[]` | Gameplay GIFs between trailers and screenshots. |
+| `gifsZipUrl`, `gifsZipSize` | Optional prebuilt GIF archive URL and display size, e.g. `"8 MB"`. |
 | `mediaZipUrl`, `videoZipUrl`, `pressKitZipUrl` | Override generated category or full archive downloads. |
 
 **Content trust.** By default, `game.description`, page descriptions, history, developer bios and creator policies render trusted HTML through `About`. Use `plainText` for raw text or sanitize incoming HTML before passing it in. The flag does not validate asset URLs, links or CSS settings. Validate those independently. Supply press and general email addresses without a mailto prefix, Twitter handles without @ and other social links as full URLs.
@@ -103,6 +110,18 @@ Only `game` or `studio` is required. Arrays default to empty and optional sectio
 - A video needs a URL and a platform of `local`, `youtube`, `vimeo` or `twitch`. For hosted embeds, supply a direct `downloadUrl` if distribution is permitted. Unsupported HTTP(S) embeds fall back to watch links. Twitch uses the browser hostname by default.
 - For local playback use `poster`, `autoplay`, `muted`, `loop`, and a WebVTT `captionsUrl` with optional `captionsLanguage` and `captionsLabel`. Provide captions for speech and meaningful sound.
 - A logo asset needs `url` and `type` (`logo`, `icon` or `artwork`). Use separate entries with `label`, `alt`, `variant`, `format`, `width` and `height` for light, dark, transparent or vector versions. `downloadUrl` can point to a higher-resolution original.
+
+### Gameplay GIFs
+
+Pass `gifs` to either kit for **Trailers**, **Gameplay GIFs** and **Screenshots**, in that order. Empty sections stay hidden. The gallery links to `#gifs` and existing section IDs stay intact. Without GIFs or a GIF ZIP, games retain **Trailers & Gameplay** and studios retain **Videos** and **Images**.
+
+MP4 and WebM previews loop silently inline while visible. Use `poster` or `thumbnail` for a still preview, and `format`, `width`, `height` and `size` for file details. The lightbox supports video controls and `captionsUrl` for WebVTT. Animated GIFs play as images using the loop count encoded in the file. Provide a static thumbnail for reduced motion. Without one, the gallery offers a View GIF button. Reduced motion or `autoplay: false` disables automatic previews and video autoplay in the dialog.
+
+**Download GIFs** packages the originals in the browser unless you supply `gifsZipUrl`. You can also supply just the ZIP URL to show a download-only section. The generated full kit places individual originals and caption tracks in `GIFs/` and lists links in `factsheet.txt`. Downloads use `downloadUrl` when present, otherwise `url`. No files are converted.
+
+For a standalone gallery, use `<MediaGallery title="Gameplay GIFs" media={gifs} gameplayGifs />`.
+
+### ZIP downloads
 
 Full archives include factsheet.txt and description.txt plus the supplied originals grouped by category. Register header-only graphics as artwork or logos to include them. A category ZIP override supplies a direct link. The generated complete kit does not unpack separate ZIPs or download streaming embeds. Provide a complete `pressKitZipUrl` when files are available only in bundles or when large trailers would consume too much browser memory.
 
@@ -149,7 +168,7 @@ All section components accept an optional `title` except `Sidebar`. Their data p
 | Component | Props |
 | --- | --- |
 | `About` | `content`, `plainText` |
-| `MediaGallery` | `media`, `filenamePrefix` |
+| `MediaGallery` | `media`, `filenamePrefix`, `gameplayGifs` |
 | `VideoEmbed` | `videos`, `twitchParent`, `filenamePrefix` |
 | `LogoIcon` | `assets`, `zipUrl`, `zipSize`, `archiveName` |
 | `Sidebar` | `sections` with matching page IDs and titles |
@@ -162,7 +181,7 @@ Both pages show a sticky toolbar by default. Desktop shortcuts go to the overvie
 
 - Set `showNavigation={false}` to hide the horizontal links. The primary download stays available. `showSidebar` replaces the horizontal links with the sidebar.
 - Pass `backLink={{ title: 'Studio press kit', url: '/press' }}` for a parent link.
-- Supply display strings such as `pressKitZipSize="18 MB"`, `mediaZipSize`, `videoZipSize`, `artworkZipSize` (game) or `logoZipSize` (studio). Standalone `LogoIcon` uses `zipSize`. Sizes are never estimated by fetching assets.
+- Supply display strings such as `pressKitZipSize="18 MB"`, `mediaZipSize`, `gifsZipSize`, `videoZipSize`, `artworkZipSize` (game) or `logoZipSize` (studio). Standalone `LogoIcon` uses `zipSize`. Sizes are never estimated by fetching assets.
 - Features accept optional `image` and `alt`. Provide descriptive alt text for informative images.
 - External videos use a load button and optional `poster` unless `autoplay` is requested. The title links to the provider even if the player is blocked.
 

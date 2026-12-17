@@ -13,7 +13,7 @@
 	import PresskitLayout from './components/PresskitLayout.svelte';
 	import PresskitMedia from './components/PresskitMedia.svelte';
 	import { pressKitSources } from './utils/archive';
-	import { contactFacts, descriptionText, factsheetText, sectionsFor, type Fact } from './utils/presskit';
+	import { contactFacts, descriptionText, gifLinks, factsheetText, sectionsFor, type Fact } from './utils/presskit';
 
 	export let game: GameInfo;
 	export let steamAssetDetails: SteamAssetDetails = {};
@@ -33,6 +33,9 @@
 	export let history = '';
 	export let lastUpdated = '';
 	export let pressKitZipUrl: string | undefined = undefined;
+	export let gifs: MediaItem[] = [];
+	export let gifsZipUrl: string | undefined = undefined;
+	export let gifsZipSize = '';
 	export let media: MediaItem[] = [];
 	export let mediaZipUrl: string | undefined = undefined;
 	export let videos: Video[] = [];
@@ -75,13 +78,15 @@
 		{ label: 'Last updated', value: lastUpdated }
 	];
 
+	$: hasGifs = gifs.length > 0 || !!gifsZipUrl;
 	$: sections = sectionsFor([
 		['factsheet', 'Factsheet', true],
 		['description', 'Description', game.description],
 		['features', 'Features', features.length],
 		['long-description', 'Full Description', description],
 		['history', 'History', history],
-		['trailers', 'Trailers & Gameplay', videos.length || videoZipUrl],
+		['trailers', hasGifs ? 'Trailers' : 'Trailers & Gameplay', videos.length || videoZipUrl],
+		['gifs', 'Gameplay GIFs', hasGifs],
 		['screenshots', 'Screenshots', media.length || mediaZipUrl],
 		['artwork', 'Artwork', allArtwork.length || artworkZipUrl],
 		['reviews', 'Reviews & Press', quotes.length],
@@ -96,7 +101,7 @@
 
 	$: summary = descriptionText([['', game.description]], plainText);
 	$: sources = pressKitZipUrl ? [] : pressKitSources({
-		factsheet: factsheetText(facts, [...pressReleases, ...additionalLinks]),
+		factsheet: factsheetText(facts, [...pressReleases, ...additionalLinks, ...gifLinks(gifs, gifsZipUrl)]),
 		description: [
 			summary,
 			...features.map(feature => feature.title + '\n' + feature.description),
@@ -107,7 +112,7 @@
 				['About the Developer', developerBio]
 			], plainText)
 		].filter(Boolean).join('\n\n'),
-		media, videos, artwork, steamAssets
+		media, videos, gifs, artwork, steamAssets
 	});
 </script>
 
@@ -156,7 +161,8 @@
 		<div id="history"><About title="History" content={history} {plainText} /></div>
 	{/if}
 
-	<PresskitMedia name={game.title} {media} {mediaZipUrl} {mediaZipSize} {videoZipSize} {artworkZipSize} {videos} {videoZipUrl}
+	<PresskitMedia name={game.title} {gifs} {gifsZipUrl} {gifsZipSize}
+		{media} {mediaZipUrl} {mediaZipSize} {videoZipSize} {artworkZipSize} {videos} {videoZipUrl}
 		artwork={allArtwork} {artworkZipUrl} />
 
 	{#if quotes.length}

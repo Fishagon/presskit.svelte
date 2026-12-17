@@ -5,8 +5,9 @@
 	export let sections: Section[];
 	const shortcuts: Record<string, string> = {
 		factsheet: 'Overview', trailers: 'Videos', videos: 'Videos', images: 'Images',
-		screenshots: 'Images', artwork: 'Artwork', logo: 'Artwork', contact: 'Contact', projects: 'Projects'
+		screenshots: 'Images', gifs: 'Gameplay GIFs', artwork: 'Artwork', logo: 'Artwork', contact: 'Contact', projects: 'Projects'
 	};
+	$: hasGifs = sections.some(section => section.id === 'gifs');
 	let menu: HTMLDetailsElement;
 	let active = '';
 	let toggle: HTMLElement;
@@ -48,7 +49,9 @@
 <nav bind:this={nav} aria-label="Contents">
 	{#each sections.filter(section => shortcuts[section.id]) as section}
 		<a class="shortcut" href={'#' + section.id} aria-current={active === section.id ? 'location' : undefined}
-			on:click={() => menu.open = false}>{shortcuts[section.id]}</a>
+			on:click={() => menu.open = false}>
+			{hasGifs && ['videos', 'images', 'trailers', 'screenshots'].includes(section.id) ? section.title : shortcuts[section.id]}
+		</a>
 	{/each}
 	<details bind:this={menu} class:limited={sections.every(section => shortcuts[section.id])}>
 		<summary bind:this={toggle}>Contents <span aria-hidden="true"></span></summary>

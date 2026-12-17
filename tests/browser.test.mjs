@@ -23,7 +23,7 @@ test('production press kits', async t => {
 	await t.test('minimal prerender without navigation', async () => {
 		const html = await readFile('build/minimal.html', 'utf8');
 		assert.match(html, /Pilot a striped balloon/);
-		assert.doesNotMatch(html, /<nav|id="features"|id="artwork"|id="contact"/);
+		assert.doesNotMatch(html, /<nav|id="gifs"|id="features"|id="artwork"|id="contact"/);
 		assert.match(html, /Download Press Kit/);
 	});
 	for (const route of ['game', 'studio']) {
@@ -43,7 +43,7 @@ test('production press kits', async t => {
 			assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), await page.title());
 			assert.equal(await page.locator('#factsheet a[href^="mailto:"]').count(), game ? 2 : 1);
 			assert.equal(await page.locator('video track[kind="captions"]').count(), 1);
-			assert.equal(await page.locator('video').evaluate(v => v.error?.message || null), null);
+			assert.equal(await page.locator('video').first().evaluate(v => v.error?.message || null), null);
 			const ids = await page.locator('[id]').evaluateAll(nodes => nodes.map(n => n.id));
 			assert.equal(new Set(ids).size, ids.length);
 			const hashes = await page.locator('nav a').evaluateAll(nodes => nodes.map(n => n.hash.slice(1)));
@@ -64,9 +64,48 @@ test('production press kits', async t => {
 				const original = await download(page, page.getByRole('link', {name: 'Download Key art'}));
 				assert.deepEqual(original, await readFile('static/demo/2.jpg'));
 			}
+			const gallery = page.locator('#gifs');
+			assert.deepEqual(await page.locator('#videos h2, #trailers h2, #gifs h2, #images h2, #screenshots h2').allTextContents(),
+				['Trailers', 'Gameplay GIFs', 'Screenshots']);
+			await page.locator('nav a[href="#gifs"]:visible').click();
+			await page.waitForFunction(() => [...document.querySelectorAll('#gifs video')].every(v =>
+				v.autoplay && v.loop && v.muted && v.playsInline && !v.paused && v.currentTime > 0));
+			assert.equal(await gallery.locator('video').count(), 2);
+			assert.match(await gallery.innerText(), /MP4.*480.*270.*49 KB/);
+			await gallery.getByRole('button', {name: 'Pause previews'}).click();
+			assert.ok(await gallery.locator('video').evaluateAll(nodes => nodes.every(v => v.paused)));
+			await gallery.getByRole('button', {name: 'Play previews'}).click();
+			await gallery.getByRole('button', {name: 'Preview Copper Ridge'}).click();
+			await page.waitForFunction(() => {
+				const video = document.querySelector('#gifs dialog[open] video');
+				return video?.loop && video.muted && video.playsInline && !video.paused;
+			});
+			await page.keyboard.press('ArrowRight');
+			await gallery.locator('dialog img[src$="night.gif"]').waitFor();
+			await page.keyboard.press('Escape');
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			await gallery.locator('.media-grid img[src$="night.gif"]').waitFor({state: 'detached'});
+			assert.ok(await gallery.locator('video').evaluateAll(nodes => nodes.every(v => v.paused && !v.autoplay)));
+			await gallery.getByRole('button', {name: 'Preview Daybreak'}).click();
+			assert.ok(await gallery.locator('dialog video').evaluate(v => v.paused && v.controls && v.loop));
+			await page.keyboard.press('Escape');
+			await page.emulateMedia({ reducedMotion: 'no-preference' });
+			await page.waitForFunction(() => !document.querySelector('#gifs video').paused);
+			await page.evaluate(() => scrollTo(0, 0));
+			await page.waitForFunction(() => [...document.querySelectorAll('#gifs video')].every(v => v.paused));
+			const clip = await download(page, gallery.getByRole('link', {name: 'Download Copper Ridge'}));
+			assert.deepEqual(clip, await readFile('static/demo/ridge.webm'));
+			const loops = await JSZip.loadAsync(await download(page, gallery.getByRole('button', {name: /Download GIFs/})));
+			assert.equal(Object.keys(loops.files).length, 3);
 			const button = page.getByRole('button', { name: 'Download press kit' });
 			const zip = await JSZip.loadAsync(await download(page, button));
 			const files = Object.keys(zip.files);
+			assert.match(await zip.file('factsheet.txt').async('string'), /Gameplay GIFs - Daybreak: https?:.*daybreak.mp4/);
+			for (const [file, original] of [['daybreak.mp4', 'daybreak.mp4'], ['copper-ridge.webm', 'ridge.webm'], ['night-flight.gif', 'night.gif']]) {
+				const bytes = await readFile('static/demo/' + original);
+				assert.deepEqual(await loops.file(file).async('nodebuffer'), bytes);
+				assert.deepEqual(await zip.file('GIFs/' + file).async('nodebuffer'), bytes);
+			}
 			assert.match(await zip.file(/factsheet\.txt$/i)[0].async('string'), /press@driftlight.example/);
 			assert.match(await zip.file(/description\.txt$/i)[0].async('string'), /balloon/i);
 			assert.equal(files.filter(f => /^(Screenshots|Images)\/.*jpg$/i.test(f)).length, 3);

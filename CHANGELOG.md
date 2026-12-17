@@ -1,5 +1,11 @@
 ﻿# Changelog
 
+## 0.3.0
+
+- Added optional `gifs`, `gifsZipUrl` and `gifsZipSize` to both press kits. Gameplay GIFs appear between trailers and screenshots. Existing kits keep their labels and links.
+- Added a `gameplayGifs` mode to MediaGallery with muted inline loops, visibility-aware playback, reduced motion support and lightbox controls.
+- Added original-format downloads, a dedicated GIF ZIP, factsheet links and a separate `GIFs/` directory in generated press kits.
+
 ## 0.2.1
 
 - Rebalanced the game introduction with aligned facts and a short description. Features, full description and history use the full content width.

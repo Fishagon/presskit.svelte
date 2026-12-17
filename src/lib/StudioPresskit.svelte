@@ -12,7 +12,7 @@
 	import PresskitLayout from './components/PresskitLayout.svelte';
 	import PresskitMedia from './components/PresskitMedia.svelte';
 	import { pressKitSources } from './utils/archive';
-	import { contactFacts, descriptionText, factsheetText, sectionsFor, type Fact } from './utils/presskit';
+	import { contactFacts, descriptionText, gifLinks, factsheetText, sectionsFor, type Fact } from './utils/presskit';
 
 	export let studio: StudioInfo;
 	export let projects: Project[] = [];
@@ -25,6 +25,9 @@
 	export let history = '';
 	export let lastUpdated = '';
 	export let pressKitZipUrl: string | undefined = undefined;
+	export let gifs: MediaItem[] = [];
+	export let gifsZipUrl: string | undefined = undefined;
+	export let gifsZipSize = '';
 	export let media: MediaItem[] = [];
 	export let mediaZipUrl: string | undefined = undefined;
 	export let videos: Video[] = [];
@@ -53,13 +56,15 @@
 		{ label: 'Last updated', value: lastUpdated }
 	];
 
+	$: hasGifs = gifs.length > 0 || !!gifsZipUrl;
 	$: sections = sectionsFor([
 		['factsheet', 'Factsheet', true],
 		['description', 'Description', description],
 		['history', 'History', history],
 		['projects', 'Projects', projects.length],
-		['videos', 'Videos', videos.length || videoZipUrl],
-		['images', 'Images', media.length || mediaZipUrl],
+		['videos', hasGifs ? 'Trailers' : 'Videos', videos.length || videoZipUrl],
+		['gifs', 'Gameplay GIFs', hasGifs],
+		['images', hasGifs ? 'Screenshots' : 'Images', media.length || mediaZipUrl],
 		['logo', 'Logo & Icon', logos.length || logoZipUrl],
 		['articles', 'Selected Articles', quotes.length],
 		['press-releases', 'Press Releases', pressReleases.length],
@@ -69,12 +74,12 @@
 	]);
 
 	$: sources = pressKitZipUrl ? [] : pressKitSources({
-		factsheet: factsheetText(facts, [...projects, ...pressReleases, ...additionalLinks]),
+		factsheet: factsheetText(facts, [...projects, ...pressReleases, ...additionalLinks, ...gifLinks(gifs, gifsZipUrl)]),
 		description: [
 			studio.description,
 			descriptionText([['Description', description], ['History', history]], plainText)
 		].filter(Boolean).join('\n\n'),
-		media, videos, artwork: logos, mediaFolder: 'Images', videoFolder: 'Videos'
+		media, videos, gifs, artwork: logos, mediaFolder: 'Images', videoFolder: 'Videos'
 	});
 </script>
 
@@ -104,7 +109,8 @@
 		<div id="projects"><Projects {projects} /></div>
 	{/if}
 
-	<PresskitMedia studio name={studio.name} {media} {mediaZipUrl} {mediaZipSize} {videoZipSize} artworkZipSize={logoZipSize} {videos} {videoZipUrl}
+	<PresskitMedia studio name={studio.name} {gifs} {gifsZipUrl} {gifsZipSize}
+		{media} {mediaZipUrl} {mediaZipSize} {videoZipSize} artworkZipSize={logoZipSize} {videos} {videoZipUrl}
 		artwork={logos} artworkZipUrl={logoZipUrl} />
 
 	{#if quotes.length}

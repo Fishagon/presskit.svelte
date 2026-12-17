@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { base } from '$app/paths';
 	import { StudioPresskit, type StudioInfo, type LogoAsset } from '$lib';
-	import { assets, gameUrl, contact, bio, media, videos, steamAssets, team, metadata, lastUpdated, pressReleases } from '../demo';
+	import { assets, gameUrl, contact, bio, media, gifs, videos, steamAssets, team, metadata, lastUpdated, pressReleases } from '../demo';
 
 	const studio: StudioInfo = {
 		name: 'Skyloom', description: 'Quiet games about travel',
@@ -13,7 +13,7 @@
 </script>
 
 <StudioPresskit
-	{studio} {logos} {media} {videos} {lastUpdated} {pressReleases}
+	{studio} {logos} {videos} {gifs} {media} {lastUpdated} {pressReleases}
 	metadata={metadata(studio.name)} showSidebar
 	banner={{ url: `${assets}/hero.jpg`, alt: 'A balloon crossing the mountains', minHeight: '240px' }}
 	description={bio}

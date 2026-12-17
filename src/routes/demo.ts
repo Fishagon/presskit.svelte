@@ -26,6 +26,11 @@ export const media: MediaItem[] = [
 	thumbnail: `${assets}/${i}-small.jpg`,
 	caption, alt: `A striped red balloon over a forested valley. ${caption}.`
 }));
+export const gifs: MediaItem[] = [
+	{ url: assets + '/daybreak.mp4', poster: assets + '/0-small.jpg', caption: 'Daybreak', width: 480, height: 270, size: '49 KB' },
+	{ url: assets + '/ridge.webm', thumbnail: assets + '/1-small.jpg', caption: 'Copper Ridge', width: 480, height: 270, size: '45 KB' },
+	{ url: assets + '/night.gif', caption: 'Night flight', width: 320, height: 180 }
+];
 export const videos: VideoEmbedType[] = [{
 	title: 'Driftlight • Flight preview', platform: 'local', url: `${assets}/flight.mp4`,
 	poster: `${assets}/0.jpg`, captionsUrl: `${assets}/flight.vtt`, captionsLabel: 'English'
@@ -37,6 +42,6 @@ export const team = [
 ] as const;
 export const metadata = (name: string) => ({
 	title: `${name} | Press kit demo`,
-	description: `Download screenshots, artwork and a captioned trailer from the fictional ${name} press kit.`,
+	description: `Download screenshots, gameplay GIFs, artwork and a captioned trailer from the fictional ${name} press kit.`,
 	image: 'https://fishagon.github.io/presskit.svelte/demo/hero.jpg'
 });

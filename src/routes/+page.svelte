@@ -19,6 +19,8 @@
     description: '<p>Your game description here...</p>'
   };
 
+  const videos = [{ platform: 'local', url: '/demo/flight.mp4' }];
+  const gifs = [{ url: '/demo/daybreak.mp4', caption: 'Daybreak' }];
   const media = [
     {
       url: '/demo/0.jpg',
@@ -29,7 +31,7 @@
   ];
 <\/script>
 
-<GamePresskit {game} {media} />`;
+<GamePresskit {game} {videos} {gifs} {media} />`;
 </script>
 
 <svelte:head><title>presskit.svelte | Game and studio demos</title></svelte:head>
@@ -60,7 +62,7 @@
                                 </div>
                                 <div class="feature-box">
                                         <h3>Media Galleries</h3>
-                                        <p>Image galleries with lightbox support and video embeds for YouTube, Vimeo, and Twitch.</p>
+                                        <p>Screenshot and gameplay GIF galleries with lightbox support and video embeds for YouTube, Vimeo, and Twitch.</p>
                                 </div>
                                 <div class="feature-box">
                                         <h3>Press Quotes</h3>
