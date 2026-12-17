@@ -9,8 +9,12 @@
 	<h2 class="presskit-section-title">{title}</h2>
 	<ul class="projects-list">
 		{#each projects as project}
+			{@const capsule = project.steamAssets?.smallCapsule || project.steamAssets?.headerCapsule || project.steamAssets?.mainCapsule}
 			<li class="project-item">
 				<a href={project.url} class="project-link">
+					{#if capsule}
+						<img src={capsule} alt="" loading="lazy" />
+					{/if}
 					{project.title}
 				</a>
 				{#if project.description}
@@ -42,6 +46,12 @@
 		text-decoration: none;
 		font-size: 1.125rem;
 		font-weight: 600;
+	}
+
+	.project-link img {
+		display: block;
+		width: min(100%, 231px);
+		margin-bottom: 8px;
 	}
 
 	.project-link:hover {

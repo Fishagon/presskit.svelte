@@ -1,515 +1,167 @@
 # presskit.svelte
 
-A comprehensive SvelteKit component library for creating professional presskit() style press pages. This library provides pre-built components and templates for quickly generating both studio and game presskit pages with full feature parity to presskit.html.
+Build a static or server-rendered press page for a game or studio using SvelteKit 2 and Svelte 4 or 5. See the [game example](src/routes/game/+page.svelte), [studio example](src/routes/studio/+page.svelte) and [shared demo assets](src/routes/demo.ts). The demos use fictional contact details, policies, storefronts and endorsements.
 
-## Features
+## Getting started
 
-- **Professional Design** - Clean, media-focused layouts inspired by presskit() and presskit.html
-- **Reusable Components** - Pre-built components for studios and games with prop-based configuration
-- **Media Galleries** - Image galleries with lightbox, video embeds for YouTube, Vimeo, Twitch
-- **Press Quotes** - Showcase reviews and press coverage with scores and attributions
-- **Team & Credits** - Display team members, collaborators, and game credits
-- **Awards Section** - Highlight achievements and recognition
-- **Additional Links** - Curated links to important resources
-- **Responsive** - Mobile-friendly layouts that work on all devices
-- **Optional Sidebar Navigation** - Sticky navigation with active section highlighting
-- **Two-Column Layout** - Factsheet and description side-by-side for better readability
-- **TypeScript** - Full TypeScript support with comprehensive type definitions
-
-## Installation
-
-```bash
+```sh
 npm install presskit.svelte
 ```
 
-## Quick Start
-
-### Basic Game Presskit
+Place downloadable files under your site's static directory. Use the correct deployment base path if your site lives in a subdirectory.
 
 ```svelte
-<script>
-  import { GamePresskit } from 'presskit.svelte';
+<script lang="ts">
+  import { GamePresskit, type GameInfo } from 'presskit.svelte';
 
-  const game = {
-    title: 'My Awesome Game',
-    subtitle: 'An Epic Adventure',
-    developer: 'Studio Name',
-    releaseDate: 'December 2024',
-    platforms: ['PC', 'PlayStation 5', 'Xbox Series X/S'],
-    price: '$29.99',
-    website: 'https://example.com',
-    description: '<p>Your game description here...</p>'
+  const game: GameInfo = {
+    title: 'Driftlight',
+    developer: 'Skyloom',
+    description: 'Pilot a balloon from Sunrise Pass to Moon Valley.',
+    releaseDate: '12 March 2027',
+    platforms: ['Windows', 'macOS'],
+    genres: ['Exploration', 'Puzzle'],
+    playerCount: 'Single player',
+    languages: ['English', 'French'],
+    price: '$12.99 USD',
+    stores: [{ title: 'Store', url: '/store' }],
+    contact: { pressContact: 'press@driftlight.example' }
   };
-
-  const media = [
-    {
-      url: 'https://example.com/screenshot1.jpg',
-      thumbnail: 'https://example.com/screenshot1-thumb.jpg',
-      caption: 'Gameplay screenshot',
-      alt: 'Game screenshot'
-    }
-  ];
-</script>
-
-<GamePresskit {game} {media} />
-```
-
-### Game Presskit with All Features
-
-```svelte
-<script>
-  import { GamePresskit } from 'presskit.svelte';
-
-  const game = {
-    title: 'Crystal Realms',
-    subtitle: 'An Epic Fantasy Adventure',
-    developer: 'Pixel Dreams Studio',
-    releaseDate: 'December 2024',
-    platforms: ['PC', 'PlayStation 5', 'Xbox Series X/S', 'Nintendo Switch'],
-    price: '$29.99',
-    website: 'https://crystalrealms.example.com',
-    description: '<p>Epic fantasy adventure description...</p>'
-  };
-
-  const banner = {
-    url: 'https://example.com/banner.jpg',
-    alt: 'Game banner'
-  };
-
-  const features = [
-    {
-      title: 'Open World Exploration',
-      description: 'Discover vast, seamless worlds filled with secrets.'
-    },
-    {
-      title: 'Dynamic Combat',
-      description: 'Master an intuitive yet deep combat system.'
-    }
-  ];
-
-  const media = [
-    {
-      url: 'https://example.com/screenshot1.jpg',
-      thumbnail: 'https://example.com/screenshot1-thumb.jpg',
-      caption: 'Combat scene',
-      alt: 'Combat screenshot'
-    }
-  ];
-
-  const videos = [
-    {
-      url: 'https://www.youtube.com/watch?v=VIDEO_ID',
-      platform: 'youtube',
-      title: 'Official Trailer'
-    }
-  ];
-
-  const quotes = [
-    {
-      quote: 'An amazing achievement in game design.',
-      author: 'John Doe',
-      source: 'GameSpot',
-      url: 'https://example.com/review',
-      score: '9/10'
-    }
-  ];
-
-  const awards = [
-    {
-      title: 'Best Indie RPG 2024',
-      description: 'Awarded for exceptional storytelling',
-      date: 'December 2024',
-      url: 'https://example.com/award'
-    }
-  ];
-
-  const credits = [
-    { name: 'Alex Chen', role: 'Game Director', website: 'https://example.com' },
-    { name: 'Sarah Martinez', role: 'Lead Programmer' }
-  ];
 </script>
 
 <GamePresskit
-  {game}
-  {banner}
-  {features}
-  {media}
-  mediaZipUrl="https://example.com/screenshots.zip"
-  {videos}
-  {quotes}
-  {awards}
-  {credits}
-  showSidebar={true}
+  {game} plainText showSidebar
+  metadata={{ image: 'https://driftlight.example/cover.jpg' }}
+  media={[{ url: '/flight.jpg', thumbnail: '/preview.jpg', alt: 'Balloon over a forest' }]}
+  videos={[{ platform: 'local', url: '/flight.mp4', captionsUrl: '/flight.vtt' }]}
+  artwork={[{ type: 'logo', url: '/logo.svg', variant: 'Dark' }]}
 />
 ```
 
-### Studio Presskit with All Features
+For multiple titles, create a route per game and link to each from a studio page.
 
 ```svelte
-<script>
+<script lang="ts">
   import { StudioPresskit } from 'presskit.svelte';
-
-  const studio = {
-    name: 'Pixel Dreams Studio',
-    description: 'Independent game studio crafting unique experiences',
-    founded: 'March 2020',
-    basedIn: 'San Francisco, CA',
-    website: 'https://pixeldreams.example.com',
-    address: '123 Game Dev Lane, San Francisco, CA 94103',
-    phone: '+1 (555) 123-4567',
-    contact: {
-      email: 'press@pixeldreams.example.com',
-      twitter: 'pixeldreams',
-      facebook: 'https://facebook.com/pixeldreams',
-      instagram: 'https://instagram.com/pixeldreams',
-      pressContact: 'media@pixeldreams.example.com'
-    }
-  };
-
-  const banner = {
-    url: 'https://example.com/studio-banner.jpg',
-    alt: 'Studio banner'
-  };
-
-  const description = '<p>Studio description...</p>';
-  const history = '<p>Our journey and history...</p>';
-
-  const projects = [
-    {
-      title: 'Echoes of Tomorrow',
-      url: 'https://example.com/echoes',
-      description: 'Narrative-driven cyberpunk adventure (2020)'
-    },
-    {
-      title: 'Neon Drift',
-      url: 'https://example.com/neon',
-      description: 'Award-winning racing game (2022)'
-    }
-  ];
-
-  const team = [
-    {
-      name: 'Alex Chen',
-      role: 'Co-Founder & Creative Director',
-      website: 'https://example.com/alex'
-    },
-    {
-      name: 'Sarah Martinez',
-      role: 'Co-Founder & Technical Director',
-      type: 'Engineering'
-    }
-  ];
-
-  const logos = [
-    {
-      url: 'https://example.com/logo.png',
-      type: 'logo',
-      downloadUrl: 'https://example.com/logo-hires.png'
-    },
-    {
-      url: 'https://example.com/icon.png',
-      type: 'icon',
-      downloadUrl: 'https://example.com/icon-hires.png'
-    }
-  ];
-
-  const additionalLinks = [
-    {
-      title: 'Steam Developer Page',
-      url: 'https://store.steampowered.com/developer/pixeldreams',
-      description: 'View all our games on Steam'
-    }
-  ];
 </script>
 
 <StudioPresskit
-  {studio}
-  {banner}
-  {description}
-  {history}
-  {projects}
-  media={studioImages}
-  mediaZipUrl="https://example.com/studio-images.zip"
-  {logos}
-  logoZipUrl="https://example.com/logos.zip"
-  {team}
-  {additionalLinks}
-  showSidebar={true}
+  studio={{ name: 'Skyloom', description: 'Quiet games about travel' }}
+  projects={[{ title: 'Driftlight', url: '/press/driftlight' }]}
+  team={[{ name: 'Alex Chen', role: 'Designer' }]}
+  logos={[{ type: 'icon', url: '/icon.png' }]}
 />
 ```
 
-## Multiple Games Example
+## Page API
 
-Create a directory structure for multiple games:
+Only `game` or `studio` is required. Arrays default to empty and optional sections appear when populated. The [exported TypeScript interfaces](src/lib/types.ts) define all fields. Import `ContactInfoType` and `VideoEmbedType` for the data types whose component names would otherwise conflict.
+
+### GamePresskit
+
+| Prop | Purpose |
+| --- | --- |
+| `game: GameInfo` | Required strings are `title`, `developer` and `description`. The description is the short pitch. |
+| `game.subtitle`, `game.logo`, `game.logoAlt` | Header text, logo URL and alternative text. The factsheet always includes the title as selectable text. |
+| `game.developerUrl`, `game.publisher`, `game.publisherUrl`, `game.website` | Studio, publisher and official site links. |
+| `game.releaseDate`, `game.price`, `game.playerCount` | Display strings, including currency and release status when relevant. |
+| `game.platforms`, `game.genres`, `game.languages` | Arrays of strings. |
+| `game.stores: AdditionalLink[]`, `game.contact: ContactInfoType` | Individual storefronts and press contact details. |
+| `features: Feature[]`, `credits: Credit[]`, `awards: Award[]` | Feature titles and descriptions, names and roles, recognition. |
+| `developerBio`, `creatorPolicy` | Studio background and optional terms for streaming, monetization, music, attribution and editorial use. No permission is implied by default. |
+| `reviewKeyUrl`, `embargo` | A form or mailto link and public timing information. These are public text and links. Keep private keys and confidential information off the page. |
+| `artwork: LogoAsset[]`, `steamAssets: SteamAssets`, `artworkZipUrl` | Custom artwork, Steam exports and an optional combined artwork archive. |
+
+### StudioPresskit
+
+| Prop | Purpose |
+| --- | --- |
+| `studio: StudioInfo` | Required strings are `name` and `description` (the header tagline). Optional fields are `logo`, `logoAlt`, `founded`, `basedIn`, `website`, `address`, `phone` and `contact`. |
+| `projects: Project[]` | Each entry takes `title`, `url`, optional `description` and optional `steamAssets`. |
+| `logos: LogoAsset[]`, `logoZipUrl` | Brand assets and an optional prebuilt archive. |
+| `team: TeamMember[]` | Names, roles, optional websites and member types. |
+
+### Shared props
+
+| Prop | Purpose |
+| --- | --- |
+| `banner: BannerImage` | URL and optional alt text, height, minHeight, maxHeight, objectFit and objectPosition. Height acts as a minimum to accommodate header text. |
+| `description`, `history` | Full description and development or studio history. |
+| `plainText: boolean` | Defaults to false for compatibility. Set true to display rich text fields literally. |
+| `lastUpdated`, `showSidebar` | Date string and optional linked navigation with active section tracking. |
+| `metadata: PresskitMetadata` | Opt in with `{}` for generated title and summary. Override `title` and `description`, add an absolute `image` for link previews and an absolute `url` for canonical and Open Graph links. Omit when your host manages the page head. |
+| `pressReleases`, `additionalLinks` | Arrays of `{ title, url, description? }`. |
+| `quotes: PressQuote[]` | Quote, author, source and optional score and URL. |
+| `media: MediaItem[]`, `videos: VideoEmbedType[]` | Gallery and trailers. |
+| `mediaZipUrl`, `videoZipUrl`, `pressKitZipUrl` | Override generated category or full archive downloads. |
+
+**Content trust.** By default, `game.description`, page descriptions, history, developer bios and creator policies render trusted HTML through `About`. Use `plainText` for raw text or sanitize incoming HTML before passing it in. The flag does not validate asset URLs, links or CSS settings. Validate those independently. Supply press and general email addresses without a mailto prefix, Twitter handles without @ and other social links as full URLs.
+
+## Assets and downloads
+
+- A gallery item uses `thumbnail` for the grid, `url` for the lightbox and optional `downloadUrl` for the original. Add `caption`, `alt` and an optional `filename`. Use `type: 'video'` for extensionless local clips. The dialog supports Previous, Next, arrow keys and Escape.
+- A video needs a URL and a platform of `local`, `youtube`, `vimeo` or `twitch`. For hosted embeds, supply a direct `downloadUrl` if distribution is permitted. Unsupported HTTP(S) embeds fall back to watch links. Twitch uses the browser hostname by default.
+- For local playback use `poster`, `autoplay`, `muted`, `loop`, and a WebVTT `captionsUrl` with optional `captionsLanguage` and `captionsLabel`. Provide captions for speech and meaningful sound.
+- A logo asset needs `url` and `type` (`logo`, `icon` or `artwork`). Use separate entries with `label`, `alt`, `variant`, `format`, `width` and `height` for light, dark, transparent or vector versions. `downloadUrl` can point to a higher-resolution original.
+
+Full archives include factsheet.txt and description.txt plus the supplied originals grouped by category. Register header-only graphics as artwork or logos to include them. A category ZIP override supplies a direct link. The generated complete kit does not unpack separate ZIPs or download streaming embeds. Provide a complete `pressKitZipUrl` when files are available only in bundles or when large trailers would consume too much browser memory.
+
+Generated ZIPs use JSZip on demand. Files must be same-origin or allow cross-origin fetches. Retrieval failures show a retry control and stop the incomplete download. For reliable single-file downloads from external hosts, configure the host to return Content-Disposition attachment. Otherwise browsers may open the file in a tab.
+
+## Reuse Steam artwork
+
+Serve your PNG exports from a static directory. Pass the shared URL prefix, including the filename stem, to load the eight files listed below. Add any custom key art separately.
 
 ```svelte
-<!-- routes/+page.svelte - Studio homepage with game list -->
-<script>
-  import { StudioPresskit } from 'presskit.svelte';
+<script lang="ts">
+  import { GamePresskit, steamAssetsFromPrefix } from 'presskit.svelte';
 
-  const studio = { /* studio info */ };
-  
-  const projects = [
-    {
-      title: 'Game One',
-      url: '/press/game-one',
-      description: 'First game description'
-    },
-    {
-      title: 'Game Two',
-      url: '/press/game-two',
-      description: 'Second game description'
-    }
-  ];
-</script>
-
-<StudioPresskit {studio} {projects} />
-```
-
-```svelte
-<!-- routes/press/game-one/+page.svelte -->
-<script>
-  import { GamePresskit } from 'presskit.svelte';
-
-  const game = {
-    title: 'Game One',
-    developer: 'Your Studio',
-    description: '<p>Game one details...</p>',
-    // ... other props
+  const prefix = '/images/Zyndeck/SteamStoreAssets/Zyndeck';
+  const steamAssets = {
+    ...steamAssetsFromPrefix(prefix),
+    keyArt: `${prefix}_Eva_Keyart.png`
   };
+  const game = { title: 'Zyndeck', developer: 'Fishagon', description: '…' };
 </script>
 
-<GamePresskit {game} {media} {videos} showSidebar={true} />
+<GamePresskit {game} {steamAssets} />
 ```
 
-```svelte
-<!-- routes/press/game-two/+page.svelte -->
-<script>
-  import { GamePresskit } from 'presskit.svelte';
+| Field | Filename suffix | Zyndeck reference size |
+| --- | --- | --- |
+| `libraryHero` | `_Library_Hero.png` | 3840 × 1240 |
+| `logo` | `_Logo.png` | 1280 × 720 |
+| `headerCapsule` | `_HeaderCapsule.png` | 920 × 430 |
+| `mainCapsule` | `_Main_Capsule.png` | 1232 × 706 |
+| `smallCapsule` | `_Small_Capsule.png` | 462 × 174 |
+| `verticalCapsule` | `_Vertical_Capsule.png` | 748 × 896 |
+| `libraryCapsule` | `_Library_Capsule.png` | 600 × 900 |
+| `icon` | `_Icon.png` | 184 × 184 |
 
-  const game = {
-    title: 'Game Two',
-    developer: 'Your Studio',
-    description: '<p>Game two details...</p>',
-    // ... other props
-  };
-</script>
+For a partial set or different filenames, pass just the URLs you have, e.g. `steamAssets={{ headerCapsule: '/game/header.jpg' }}`. The prefix helper assumes all eight files exist. The header uses the library hero as a responsive background and displays the logo over it. Explicit `banner` and `game.logo` values take precedence. With neither hero nor logo, the header uses the first available header, main or small capsule.
 
-<GamePresskit {game} {media} {videos} showSidebar={true} />
-```
+The Artwork section offers each original image individually and as a ZIP. Screenshots stay in `media`. To reuse a capsule on a studio page, set `steamAssets` on the corresponding `projects` entry. The project list prefers the small capsule, then header, then main.
 
-## Components Reference
+## Standalone components and styling
 
-### Main Components
+All section components accept an optional `title` except `Sidebar`. Their data props are listed below.
 
-#### `StudioPresskit`
+| Component | Props |
+| --- | --- |
+| `About` | `content`, `plainText` |
+| `MediaGallery` | `media`, `filenamePrefix` |
+| `VideoEmbed` | `videos`, `twitchParent`, `filenamePrefix` |
+| `LogoIcon` | `assets`, `zipUrl`, `archiveName` |
+| `Sidebar` | `sections` with matching page IDs and titles |
+| `ContactInfo`, `Team`, `Projects` | `contact`, `members`, `projects` respectively |
+| `AdditionalLinks`, `Awards`, `Credits`, `PressQuotes` | `links`, `awards`, `credits`, `quotes` respectively |
 
-Complete presskit page for game studios.
+Page components load the shared styles. Set CSS variables on a wrapper to customize `--color-primary`, `--color-secondary`, `--color-accent`, `--color-background`, `--color-text`, `--color-border`, `--spacing-section` and `--spacing-content`.
 
-**Props:**
-- `studio` (required) - Studio information object
-- `banner?: BannerImage` - Hero banner image
-- `description?: string` - HTML description
-- `history?: string` - HTML studio history
-- `projects?: Project[]` - Studio projects/releases
-- `media?: MediaItem[]` - Studio images
-- `mediaZipUrl?: string` - ZIP download URL for images
-- `videos?: VideoEmbed[]` - Studio videos
-- `logos?: LogoAsset[]` - Logo and icon assets
-- `logoZipUrl?: string` - ZIP download URL for logos
-- `quotes?: PressQuote[]` - Press quotes
-- `additionalLinks?: AdditionalLink[]` - Additional resources
-- `team?: TeamMember[]` - Team members
-- `showSidebar?: boolean` - Enable sidebar navigation (default: false)
+## Development
 
-#### `GamePresskit`
-
-Complete presskit page for individual games.
-
-**Props:**
-- `game` (required) - Game information object
-- `banner?: BannerImage` - Hero banner image
-- `features?: Feature[]` - Game features
-- `media?: MediaItem[]` - Screenshots
-- `mediaZipUrl?: string` - ZIP download URL for screenshots
-- `videos?: VideoEmbed[]` - Trailers and gameplay videos
-- `quotes?: PressQuote[]` - Reviews and press
-- `awards?: Award[]` - Awards and recognition
-- `credits?: Credit[]` - Game credits
-- `showSidebar?: boolean` - Enable sidebar navigation (default: false)
-
-### Section Components
-
-All section components can be used independently:
-
-- **`About`** - About section with HTML content support
-- **`MediaGallery`** - Image gallery with lightbox functionality
-- **`VideoEmbed`** - Video embed support (YouTube, Vimeo, Twitch)
-- **`PressQuotes`** - Press reviews and quotes with scores
-- **`ContactInfo`** - Contact information section
-- **`Team`** - Team members and collaborators
-- **`Projects`** - Studio projects/releases list
-- **`LogoIcon`** - Logo and icon display with download
-- **`AdditionalLinks`** - Additional resource links
-- **`Credits`** - Game credits
-- **`Awards`** - Awards and recognition
-- **`Sidebar`** - Navigation sidebar
-
-## Type Definitions
-
-```typescript
-interface GameInfo {
-  title: string;
-  subtitle?: string;
-  developer: string;
-  releaseDate?: string;
-  platforms?: string[];
-  price?: string;
-  website?: string;
-  description: string;
-}
-
-interface StudioInfo {
-  name: string;
-  description: string;
-  founded?: string;
-  basedIn?: string;
-  website?: string;
-  address?: string;
-  phone?: string;
-  contact?: ContactInfo;
-}
-
-interface MediaItem {
-  url: string;
-  thumbnail?: string;
-  caption?: string;
-  alt?: string;
-}
-
-interface VideoEmbed {
-  url: string;
-  platform: 'youtube' | 'vimeo' | 'twitch';
-  title?: string;
-}
-
-interface BannerImage {
-  url: string;
-  alt?: string;
-}
-
-interface TeamMember {
-  name: string;
-  role: string;
-  website?: string;
-  type?: string;
-}
-
-interface Project {
-  title: string;
-  url: string;
-  description?: string;
-}
-
-interface Award {
-  title: string;
-  description: string;
-  date?: string;
-  url?: string;
-}
-
-interface Credit {
-  name: string;
-  role: string;
-  website?: string;
-}
-```
-
-## Styling
-
-The library uses CSS custom properties for easy theming:
-
-```css
-:root {
-  --color-primary: #2C3E50;
-  --color-secondary: #34495E;
-  --color-background: #FFFFFF;
-  --color-text: #2C3E50;
-  --color-accent: #3498DB;
-  --color-border: #BDC3C7;
-}
-```
-
-Override these in your global CSS to customize the appearance.
-
-## Features
-
-### Sidebar Navigation
-
-Enable the optional sidebar navigation for easier browsing:
-
-```svelte
-<GamePresskit {game} {media} showSidebar={true} />
-```
-
-The sidebar:
-- Automatically generates from available sections
-- Highlights the active section as you scroll
-- Sticky positioning for easy access
-- Responsive (hides on mobile)
-
-### Two-Column Layout
-
-The Factsheet and Description sections are automatically displayed side-by-side on desktop for better readability. On mobile devices, they stack vertically.
-
-### Video Embeds
-
-Support for YouTube, Vimeo, and Twitch:
-
-```svelte
-const videos = [
-  {
-    url: 'https://www.youtube.com/watch?v=VIDEO_ID',
-    platform: 'youtube',
-    title: 'Official Trailer'
-  },
-  {
-    url: 'https://vimeo.com/VIDEO_ID',
-    platform: 'vimeo',
-    title: 'Gameplay Video'
-  },
-  {
-    url: 'https://www.twitch.tv/videos/VIDEO_ID',
-    platform: 'twitch',
-    title: 'Live Stream Recording'
-  }
-];
-```
-
-**Note:** For Twitch embeds in production, provide your domain via the main component or the VideoEmbed component directly.
-
-### Download Assets
-
-Provide ZIP downloads for images and logos:
-
-```svelte
-<GamePresskit
-  {game}
-  {media}
-  mediaZipUrl="https://example.com/screenshots.zip"
-/>
-
-<StudioPresskit
-  {studio}
-  {logos}
-  logoZipUrl="https://example.com/logos.zip"
-/>
-```
+Use Node 22 or later for the test runner. Run `npm ci`, then `npx playwright install chromium` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an existing Chromium executable. Run `npm run dev` for the demo and `npm run check` for Svelte diagnostics. `npm test` builds the static site and library, runs package lint and exercises archive generation, media handling and both production pages in headless Chromium. Run tests without a custom BASE_PATH. Set BASE_PATH for a subdirectory deployment build.
 
 ## License
 
 MIT
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.

@@ -21,8 +21,8 @@
 
   const media = [
     {
-      url: 'https://example.com/screenshot1.jpg',
-      thumbnail: 'https://example.com/screenshot1-thumb.jpg',
+      url: '/demo/0.jpg',
+      thumbnail: '/demo/0-small.jpg',
       caption: 'Gameplay screenshot',
       alt: 'Game screenshot'
     }
@@ -32,10 +32,12 @@
 <GamePresskit {game} {media} />`;
 </script>
 
+<svelte:head><title>presskit.svelte | Game and studio demos</title></svelte:head>
+
 <div class="presskit-container">
         <div class="demo-header">
                 <h1>presskit.svelte</h1>
-                <p>A comprehensive SvelteKit component library for creating professional presskit() style press pages.</p>
+                <p>Explore two fictional press kits with downloadable artwork, screenshots and a captioned trailer.</p>
                 
                 <nav class="demo-nav">
                         <a href={studioHref} class="nav-link">Studio Demo</a>
@@ -129,6 +131,11 @@
                 text-align: center;
         }
 
+        .presskit-grid, .presskit-section {
+                min-width: 0;
+                grid-template-columns: minmax(0, 1fr);
+        }
+
         .demo-header h1 {
                 font-size: 3rem;
                 margin: 0 0 16px 0;
@@ -163,7 +170,7 @@
 
         .features-list {
                 display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
                 gap: 24px;
         }
 
@@ -198,7 +205,7 @@
 
         .component-grid {
                 display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
                 gap: 24px;
         }
 

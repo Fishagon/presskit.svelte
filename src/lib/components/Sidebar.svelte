@@ -1,12 +1,22 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 
 	export let sections: { id: string; title: string }[] = [];
 
 	let activeSection = '';
+	let collapsible = false;
+	let expanded = false;
+	onMount(() => { collapsible = true; });
 
-	onMount(() => {
-		const observer = new IntersectionObserver(
+	let observer: IntersectionObserver | undefined;
+	let destroyed = false;
+
+	async function observeSections(items: typeof sections) {
+		if (typeof IntersectionObserver === 'undefined') return;
+		await tick();
+		if (destroyed) return;
+		observer?.disconnect();
+		observer = new IntersectionObserver(
 			(entries) => {
 				entries.forEach((entry) => {
 					if (entry.isIntersecting) {
@@ -14,38 +24,39 @@
 					}
 				});
 			},
-			{ threshold: 0.5 }
+			{ rootMargin: '0px 0px -50% 0px' }
 		);
 
-		sections.forEach(({ id }) => {
+		items.forEach(({ id }) => {
 			const element = document.getElementById(id);
-			if (element) observer.observe(element);
+			if (element) observer?.observe(element);
 		});
-
-		return () => observer.disconnect();
-	});
-
-	function scrollToSection(id: string) {
-		const element = document.getElementById(id);
-		if (element) {
-			element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-		}
 	}
+
+	$: observeSections(sections);
+	onDestroy(() => {
+		destroyed = true;
+		observer?.disconnect();
+	});
 </script>
 
 <aside class="sidebar">
-	<nav class="sidebar-nav">
-		<h3 class="sidebar-title">Contents</h3>
-		<ul class="sidebar-links">
+	<nav class="sidebar-nav" class:collapsible aria-label="Contents">
+		<p class="sidebar-title">Contents</p>
+		<button type="button" aria-expanded={expanded} on:click={() => expanded = !expanded}>
+			Contents <span aria-hidden="true">{expanded ? '−' : '+'}</span>
+		</button>
+		<ul class="sidebar-links" class:expanded>
 			{#each sections as section}
 				<li>
-					<button
+					<a
 						class="sidebar-link"
 						class:active={activeSection === section.id}
-						on:click={() => scrollToSection(section.id)}
+						href={'#' + section.id}
+						aria-current={activeSection === section.id ? 'location' : undefined}
 					>
 						{section.title}
-					</button>
+					</a>
 				</li>
 			{/each}
 		</ul>
@@ -54,6 +65,7 @@
 
 <style>
 	.sidebar {
+		box-sizing: border-box;
 		position: sticky;
 		top: 24px;
 		height: fit-content;
@@ -64,6 +76,8 @@
 		border-radius: 4px;
 		padding: 20px;
 	}
+
+	button { display: none; }
 
 	.sidebar-title {
 		font-size: 0.875rem;
@@ -85,6 +99,7 @@
 	}
 
 	.sidebar-link {
+		box-sizing: border-box;
 		display: block;
 		width: 100%;
 		text-align: left;
@@ -112,8 +127,37 @@
 	}
 
 	@media (max-width: 768px) {
-		.sidebar {
+		.collapsible button {
+			display: flex;
+			justify-content: space-between;
+			width: 100%;
+			padding: 8px;
+			border: 0;
+			background: transparent;
+			font: inherit;
+			font-weight: 600;
+			color: inherit;
+			cursor: pointer;
+		}
+
+		.collapsible .sidebar-title, .collapsible .sidebar-links:not(.expanded) {
 			display: none;
+		}
+
+		.sidebar {
+			position: static;
+			max-height: none;
+			padding: 12px;
+		}
+
+		.sidebar-links {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 4px;
+		}
+
+		.sidebar-link {
+			padding: 8px;
 		}
 	}
 </style>

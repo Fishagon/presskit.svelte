@@ -1,0 +1,5 @@
+Driftlight | Sample store listing
+A single-player balloon puzzle game for Windows and macOS.
+12 March 2027 • $12.99 USD • English and French
+
+This fictional game is part of the presskit.svelte demo. No purchase is available.

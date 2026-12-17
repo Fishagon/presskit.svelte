@@ -1,3 +1,4 @@
+export { steamAssetsFromPrefix } from './steam';
 export { default as StudioPresskit } from './StudioPresskit.svelte';
 export { default as GamePresskit } from './GamePresskit.svelte';
 export { default as About } from './components/About.svelte';
@@ -16,6 +17,8 @@ export { default as Sidebar } from './components/Sidebar.svelte';
 export type {
         StudioInfo,
         GameInfo,
+        PresskitMetadata,
+        SteamAssets,
         ContactInfo as ContactInfoType,
         MediaItem,
         VideoEmbed as VideoEmbedType,

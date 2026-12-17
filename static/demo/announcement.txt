@@ -1,0 +1,6 @@
+Driftlight takes flight in March
+Sample press release • 17 December 2026
+
+Portland studio Skyloom will release its first game, Driftlight, on 12 March 2027 for Windows and macOS. Players must steer a balloon across three mountain passes using only the burner and the wind. The game will cost $12.99 USD.
+
+This announcement is fictional and demonstrates the presskit.svelte library.

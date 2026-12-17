@@ -1,34 +1,42 @@
 <script lang="ts">
 	import type { MediaItem } from '../types';
+	import { downloadName } from '../utils/media';
 
-	export let title: string = 'Screenshots';
+	export let title = 'Screenshots';
 	export let media: MediaItem[] = [];
+	export let filenamePrefix = '';
 
 	const browser = typeof window !== 'undefined';
+	let lightbox: HTMLDialogElement;
+	let current = -1;
+	let selectedMedia: MediaItem | undefined;
+	$: selectedMedia = media[current];
+	$: if (lightbox?.open && !selectedMedia) lightbox.close();
 
-	let selectedMedia: MediaItem | null = null;
-	let lightboxVideo: HTMLVideoElement | null = null;
 	let generatedThumbnails: Record<string, string> = {};
 	const generatingThumbnails = new Set<string>();
 	const failedThumbnails = new Set<string>();
 
-	function openLightbox(item: MediaItem) {
-		selectedMedia = item;
+	function openLightbox(index: number) {
+		current = index;
+		lightbox.showModal();
 	}
 
-	function closeLightbox() {
-		if (lightboxVideo) {
-			lightboxVideo.pause();
-			lightboxVideo.currentTime = 0;
-		}
-		selectedMedia = null;
-		lightboxVideo = null;
+	function navigate(offset: number) {
+		current = (current + offset + media.length) % media.length;
 	}
 
 	function handleKeydown(event: KeyboardEvent) {
-		if (event.key === 'Escape') {
-			closeLightbox();
+		if (!lightbox?.open || media.length < 2 || event.target instanceof HTMLVideoElement) return;
+		if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+			event.preventDefault();
+			navigate(event.key === 'ArrowLeft' ? -1 : 1);
 		}
+	}
+
+	function getName(item: MediaItem, index: number) {
+		const kind = isVideo(item) ? 'video' : 'screenshot';
+		return downloadName(item.downloadUrl || item.url, item.filename, filenamePrefix + ' ' + kind, index);
 	}
 
 	function isVideo(item: MediaItem): boolean {
@@ -91,8 +99,8 @@
 
 				try {
 					const canvas = document.createElement('canvas');
-					const width = video.videoWidth;
-					const height = video.videoHeight;
+					const width = Math.min(640, video.videoWidth);
+					const height = Math.round(video.videoHeight * width / video.videoWidth);
 
 					if (!width || !height) {
 						finalize(null);
@@ -150,16 +158,6 @@
 		});
 	}
 
-	function getThumbnail(item: MediaItem): string {
-		return item.thumbnail || item.poster || generatedThumbnails[item.url] || item.url;
-	}
-
-	$: if (browser && lightboxVideo && selectedMedia?.autoplay) {
-		const playPromise = lightboxVideo.play();
-		if (playPromise && typeof playPromise.catch === 'function') {
-			playPromise.catch(() => {});
-		}
-	}
 
 	$: if (browser) {
 		media.forEach((item) => {
@@ -175,67 +173,82 @@
 <section class="presskit-section">
 	<h2 class="presskit-section-title">{title}</h2>
 	<div class="media-grid">
-		{#each media as item}
-			<button
-				class="media-item"
-				on:click={() => openLightbox(item)}
-				type="button"
-				aria-label={item.alt || item.caption || (isVideo(item) ? 'Video preview' : 'Image preview')}
-			>
-				{#if isVideo(item)}
-					<div class="media-video">
-						<video
-							src={item.url}
-							poster={getThumbnail(item)}
-							muted
-							playsinline
-							preload="metadata"
-							autoplay={item.autoplay}
-						></video>
-						<span class="media-badge">Video</span>
-					</div>
-				{:else}
-					<img src={getThumbnail(item)} alt={item.alt || item.caption || 'Media'} />
-				{/if}
-				{#if item.caption}
-					<div class="media-caption">{item.caption}</div>
-				{/if}
-			</button>
+		{#each media as item, index}
+			{@const preview = item.thumbnail || item.poster || generatedThumbnails[item.url]}
+			{@const label = item.alt || item.caption || (isVideo(item) ? 'Video ' : 'Image ') + (index + 1)}
+			<div>
+				<button class="media-item" on:click={() => openLightbox(index)} type="button"
+					aria-haspopup="dialog" aria-label={'View ' + label}>
+					{#if isVideo(item)}
+						<span class="media-video">
+							<video src={item.url} poster={preview} muted playsinline preload="metadata" autoplay={item.autoplay}></video>
+							<span class="media-badge">Video</span>
+						</span>
+					{:else}
+						<img src={preview || item.url} alt={label} loading="lazy" />
+					{/if}
+				</button>
+				<div class="media-caption">
+					<span>{item.caption || ''}</span>
+					<a class="presskit-link" href={item.downloadUrl || item.url} download={getName(item, index)}
+						aria-label={'Download ' + label} target="_blank" rel="noopener noreferrer">Download</a>
+				</div>
+			</div>
 		{/each}
 	</div>
 </section>
 
-{#if selectedMedia}
-	<div class="lightbox" on:click={closeLightbox} role="presentation">
-		<button class="lightbox-close" on:click={closeLightbox} aria-label="Close">×</button>
-		<div class="lightbox-content" on:click|stopPropagation role="presentation">
-			{#if isVideo(selectedMedia)}
-				<video
-					src={selectedMedia.url}
-					controls
-					playsinline
-					poster={getThumbnail(selectedMedia)}
-					autoplay={selectedMedia.autoplay}
-					bind:this={lightboxVideo}
-				></video>
-			{:else}
-				<img src={selectedMedia.url} alt={selectedMedia.alt || selectedMedia.caption || 'Media'} />
-			{/if}
-			{#if selectedMedia.caption}
-				<div class="lightbox-caption">{selectedMedia.caption}</div>
-			{/if}
+<dialog bind:this={lightbox} aria-label={title} on:close={() => current = -1}>
+	<button class="close" type="button" on:click={() => lightbox.close()}>Close</button>
+	<button class="backdrop" aria-label="Close preview" tabindex="-1" type="button" on:click={() => lightbox.close()}></button>
+	{#if selectedMedia}
+		{@const file = selectedMedia.downloadUrl || selectedMedia.url}
+		<div class="preview">
+			{#key selectedMedia}
+				{#if isVideo(selectedMedia)}
+					<video
+						src={selectedMedia.url}
+						aria-label={selectedMedia.alt || selectedMedia.caption || 'Video'}
+						controls
+						playsinline
+						poster={selectedMedia.poster || selectedMedia.thumbnail || generatedThumbnails[selectedMedia.url]}
+						muted={selectedMedia.autoplay ?? false}
+						autoplay={selectedMedia.autoplay}
+					>
+						{#if selectedMedia.captionsUrl}
+							<track kind="captions" src={selectedMedia.captionsUrl}
+								srclang={selectedMedia.captionsLanguage || 'en'} label={selectedMedia.captionsLabel || 'Captions'} />
+						{/if}
+					</video>
+				{:else}
+					<img src={selectedMedia.url} alt={selectedMedia.alt || selectedMedia.caption || 'Image'} />
+				{/if}
+			{/key}
+			<div aria-live="polite" aria-atomic="true">
+				{current + 1} / {media.length} {selectedMedia.caption || selectedMedia.alt || ''}
+			</div>
+			<div class="controls">
+				{#if media.length > 1}
+					<button type="button" on:click={() => navigate(-1)}>Previous</button>
+					<button type="button" on:click={() => navigate(1)}>Next</button>
+				{/if}
+				<a href={file} target="_blank" rel="noopener noreferrer">Open original</a>
+				<a href={file} download={getName(selectedMedia, current)} target="_blank" rel="noopener noreferrer">Download</a>
+			</div>
 		</div>
-	</div>
-{/if}
+	{/if}
+</dialog>
 
 <style>
 	.media-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
 		gap: 16px;
 	}
 
 	.media-item {
+		display: block;
+		width: 100%;
 		background: none;
 		border: 1px solid var(--color-border);
 		padding: 0;
@@ -257,6 +270,7 @@
 	}
 
 	.media-video {
+		display: block;
 		position: relative;
 		width: 100%;
 		height: 200px;
@@ -285,59 +299,79 @@
 		pointer-events: none;
 	}
 
+
 	.media-caption {
-		padding: 12px;
-		font-size: 0.875rem;
+		display: flex;
+		justify-content: space-between;
+		gap: 8px;
+		padding-top: 8px;
+		font-size: 0.9375rem;
 		color: var(--color-secondary);
-		text-align: left;
 	}
 
-	.lightbox {
+	dialog {
+		padding: 0;
+		color: white;
+		border: 0;
+		background: transparent;
+		max-width: 95vw;
+		max-height: 95vh;
+		text-align: center;
+	}
+
+	dialog::backdrop {
+		background: rgb(0 0 0 / 92%);
+	}
+
+	dialog button {
+		color: inherit;
+		background: #263747;
+		font: inherit;
+		border: 1px solid #90a3b3;
+		border-radius: 4px;
+		padding: 8px 12px;
+		cursor: pointer;
+	}
+
+	.close {
+		position: relative;
+		display: block;
+		margin: 5px 5px 10px auto;
+	}
+
+	.backdrop {
 		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		background: rgba(0, 0, 0, 0.9);
+		inset: 0;
+		border: 0;
+		background: transparent;
+		z-index: -1;
+	}
+
+	.preview img, .preview video {
+		max-width: 100%;
+		max-height: 65vh;
+		max-height: 65dvh;
+		display: block;
+		margin: 0 auto 8px;
+	}
+
+	.controls {
 		display: flex;
 		align-items: center;
+		gap: 12px;
+		flex-wrap: wrap;
 		justify-content: center;
-		z-index: 1000;
-		padding: 20px;
-	}
-
-	.lightbox-close {
-		position: absolute;
-		top: 20px;
-		right: 20px;
-		background: none;
-		border: none;
-		color: white;
-		font-size: 3rem;
-		cursor: pointer;
-		padding: 0;
-		width: 48px;
-		height: 48px;
-		line-height: 1;
-		z-index: 1001;
-	}
-
-	.lightbox-content {
-		max-width: 90%;
-		max-height: 90%;
-	}
-
-	.lightbox-content img,
-	.lightbox-content video {
-		max-width: 100%;
-		max-height: calc(90vh - 60px);
-		display: block;
-	}
-
-	.lightbox-caption {
-		color: white;
-		text-align: center;
 		padding: 12px;
-		font-size: 1rem;
+	}
+
+	.controls a {
+		color: white;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.media-item:hover {
+			transform: none;
+			transition: none;
+		}
 	}
 </style>

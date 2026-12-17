@@ -15,6 +15,14 @@ export interface GameInfo {
         title: string;
         subtitle?: string;
         developer: string;
+        developerUrl?: string;
+        publisher?: string;
+        publisherUrl?: string;
+        genres?: string[];
+        languages?: string[];
+        playerCount?: string;
+        stores?: AdditionalLink[];
+        contact?: ContactInfo;
         releaseDate?: string;
         website?: string;
         platforms?: string[];
@@ -34,8 +42,20 @@ export interface ContactInfo {
         pressContact?: string;
 }
 
+export interface PresskitMetadata {
+        title?: string;
+        description?: string;
+        image?: string;
+        url?: string;
+}
+
 export interface MediaItem {
         url: string;
+        downloadUrl?: string;
+        filename?: string;
+        captionsUrl?: string;
+        captionsLanguage?: string;
+        captionsLabel?: string;
         type?: 'image' | 'video';
         thumbnail?: string;
         poster?: string;
@@ -48,6 +68,9 @@ export type VideoPlatform = 'youtube' | 'vimeo' | 'twitch' | 'local';
 
 export interface VideoEmbed {
         url: string;
+        captionsUrl?: string;
+        captionsLanguage?: string;
+        captionsLabel?: string;
         platform: VideoPlatform;
         title?: string;
         poster?: string;
@@ -86,6 +109,19 @@ export interface Project {
         title: string;
         url: string;
         description?: string;
+        steamAssets?: SteamAssets;
+}
+
+export interface SteamAssets {
+        headerCapsule?: string;
+        mainCapsule?: string;
+        smallCapsule?: string;
+        verticalCapsule?: string;
+        libraryCapsule?: string;
+        libraryHero?: string;
+        logo?: string;
+        icon?: string;
+        keyArt?: string;
 }
 
 export interface AdditionalLink {
@@ -96,7 +132,13 @@ export interface AdditionalLink {
 
 export interface LogoAsset {
         url: string;
-        type: 'logo' | 'icon';
+        width?: number;
+        height?: number;
+        format?: string;
+        alt?: string;
+        variant?: string;
+        type: 'logo' | 'icon' | 'artwork';
+        label?: string;
         downloadUrl?: string;
 }
 

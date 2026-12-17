@@ -1,10 +1,11 @@
 {
   "name": "presskit.svelte",
-  "version": "0.1.16",
+  "version": "0.2.0",
   "description": "A SvelteKit component library for creating presskit() style press pages",
   "type": "module",
   "scripts": {
     "dev": "vite dev",
+    "test": "npm run build && node --test tests/*.test.mjs",
     "build": "vite build && npm run package",
     "preview": "vite preview",
     "package": "svelte-kit sync && svelte-package && publint",
@@ -24,8 +25,8 @@
     "!dist/**/*.spec.*"
   ],
   "peerDependencies": {
-    "svelte": "^4.0.0 || ^5.0.0",
-    "@sveltejs/kit": "^2.0.0"
+    "@sveltejs/kit": "^2.0.0",
+    "svelte": "^4.0.0 || ^5.0.0"
   },
   "dependencies": {
     "jszip": "^3.10.1"
@@ -36,6 +37,7 @@
     "@sveltejs/kit": "^2.0.0",
     "@sveltejs/package": "^2.0.0",
     "@sveltejs/vite-plugin-svelte": "^3.0.0",
+    "playwright": "^1.66.0",
     "publint": "^0.2.0",
     "svelte": "^4.2.7",
     "svelte-check": "^3.6.0",
@@ -56,7 +58,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/Fishagon/presskit.svelte"
+    "url": "git+https://github.com/Fishagon/presskit.svelte.git"
   },
   "homepage": "https://fishagon.github.io/presskit.svelte/",
   "license": "MIT"

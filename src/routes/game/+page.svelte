@@ -1,184 +1,41 @@
 <script lang="ts">
-        import { base } from '$app/paths';
-        import { GamePresskit } from '$lib';
+	import { base } from '$app/paths';
+	import { GamePresskit, type GameInfo } from '$lib';
+	import { assets, studioUrl, contact, artwork, bio, media, videos, steamAssets, team, metadata, lastUpdated, pressReleases } from '../demo';
 
-        const homeHref = `${base}/`;
-
-        const game = {
-                title: 'Crystal Realms',
-                subtitle: 'An Epic Fantasy Adventure',
-                developer: 'Pixel Dreams Studio',
-                releaseDate: 'December 2024',
-                platforms: ['PC', 'PlayStation 5', 'Xbox Series X/S', 'Nintendo Switch'],
-                price: '$29.99',
-                website: 'https://crystalrealms.example.com',
-                logo: 'https://crystalrealmsgame.com/assets/logo.png',
-                description: `
-                        <p>Crystal Realms is an epic fantasy adventure that takes players on a journey through magical worlds filled with wonder, danger, and mystery. Explore vast landscapes, battle fearsome creatures, and uncover ancient secrets.</p>
-                        <p>With stunning visuals powered by the latest graphics technology, immersive storytelling, and engaging gameplay mechanics, Crystal Realms offers an unforgettable gaming experience.</p>
-                        <p>Choose your path, forge alliances, and determine the fate of the realm in this expansive open-world RPG.</p>
-                `
-        };
-
-        const features = [
-                {
-                        title: 'Open World Exploration',
-                        description: 'Discover a vast, seamless world filled with secrets, quests, and breathtaking vistas.'
-                },
-                {
-                        title: 'Dynamic Combat System',
-                        description: 'Master an intuitive yet deep combat system with multiple playstyles and abilities.'
-                },
-                {
-                        title: 'Rich Storytelling',
-                        description: 'Experience a compelling narrative with memorable characters and meaningful choices.'
-                },
-                {
-                        title: 'Multiplayer Co-op',
-                        description: 'Team up with friends for epic adventures in seamless online cooperative play.'
-                }
-        ];
-
-        const media = [
-                {
-                        url: 'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=800',
-                        thumbnail: 'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=400',
-                        caption: 'Crystal Realms - Main Menu',
-                        alt: 'Game main menu screenshot'
-                },
-                {
-                        url: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=800',
-                        thumbnail: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=400',
-                        caption: 'In-game Combat',
-                        alt: 'Gameplay combat screenshot'
-                },
-                {
-                        url: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800',
-                        thumbnail: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=400',
-                        caption: 'Open World Vista',
-                        alt: 'Open world environment screenshot'
-                },
-                {
-                        url: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800',
-                        thumbnail: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400',
-                        caption: 'Character Customization',
-                        alt: 'Character customization screen'
-                }
-        ];
-
-        const videos = [
-                {
-                        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-                        platform: 'youtube',
-                        title: 'Official Gameplay Trailer'
-                },
-                {
-                        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-                        platform: 'youtube',
-                        title: 'Developer Commentary'
-                }
-        ];
-
-        const quotes = [
-                {
-                        quote: 'Crystal Realms sets a new standard for indie RPGs with its beautiful world and engaging mechanics.',
-                        author: 'Alex Chen',
-                        source: 'GameSpot',
-                        url: 'https://example.com',
-                        score: '9/10'
-                },
-                {
-                        quote: 'A masterpiece of game design. The attention to detail is extraordinary.',
-                        author: 'Sarah Williams',
-                        source: 'IGN',
-                        url: 'https://example.com',
-                        score: '9.5/10'
-                },
-                {
-                        quote: 'One of the best RPG experiences of the year. Highly recommended!',
-                        author: 'Mike Johnson',
-                        source: 'PC Gamer',
-                        score: '95/100'
-                }
-        ];
-
-        const banner = {
-                url: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1600&h=400&fit=crop',
-                alt: 'Crystal Realms banner'
-        };
-
-        const credits = [
-                {
-                        name: 'Alex Chen',
-                        role: 'Game Director',
-                        website: 'https://example.com/alex'
-                },
-                {
-                        name: 'Sarah Martinez',
-                        role: 'Lead Programmer'
-                },
-                {
-                        name: 'Emma Wilson',
-                        role: 'Art Director',
-                        website: 'https://example.com/emma'
-                },
-                {
-                        name: 'Marcus Johnson',
-                        role: 'Lead Game Designer'
-                },
-                {
-                        name: 'David Park',
-                        role: 'Technical Artist'
-                },
-                {
-                        name: 'Lisa Zhang',
-                        role: 'Composer & Sound Design',
-                        website: 'https://example.com/lisa'
-                },
-                {
-                        name: 'Tom Rodriguez',
-                        role: 'Level Design Lead'
-                },
-                {
-                        name: 'Rachel Kim',
-                        role: 'Narrative Designer'
-                }
-        ];
-
-        const awards = [
-                {
-                        title: 'Best Indie RPG 2024',
-                        description: 'Awarded for exceptional storytelling and innovative gameplay mechanics',
-                        date: 'December 2024',
-                        url: 'https://example.com/awards/indie-rpg'
-                },
-                {
-                        title: 'Excellence in Visual Design',
-                        description: 'Recognized at the Independent Games Festival for outstanding artistic achievement',
-                        date: 'October 2024'
-                },
-                {
-                        title: "Players' Choice Award",
-                        description: 'Voted by the community as the most anticipated indie game of 2024',
-                        date: 'September 2024',
-                        url: 'https://example.com/awards/players-choice'
-                }
-        ];
+	const game: GameInfo = {
+		title: 'Driftlight',
+		subtitle: 'A balloon voyage through three mountain passes',
+		developer: 'Skyloom', developerUrl: studioUrl, publisher: 'Skyloom',
+		genres: ['Exploration', 'Puzzle'], platforms: ['Windows', 'macOS'],
+		playerCount: 'Single player', languages: ['English', 'French'],
+		price: '$12.99 USD', releaseDate: '12 March 2027',
+		stores: [{ title: 'Demo store listing', url: `${assets}/listing.txt` }],
+		contact,
+		description: 'Pilot a striped balloon from Sunrise Pass to Moon Valley. Read the clouds and change altitude to catch a wind that carries you home.'
+	};
 </script>
 
 <GamePresskit
-        {game}
-        {banner}
-        {features}
-        {media}
-        mediaZipUrl="https://example.com/downloads/crystal-realms-screenshots.zip"
-        {videos}
-        {quotes}
-        {awards}
-        {credits}
-        showSidebar={true}
+	{game} {steamAssets} {artwork} {media} {videos} {lastUpdated} {pressReleases}
+	metadata={metadata(game.title)} showSidebar plainText
+	description="The burner controls height. Everything else depends on the weather. Dip below the treetops to slow down or climb above the ridge to slip into a fast current. Each valley has a new set of winds to learn."
+	history="Driftlight began as a paper map and a stack of cards marked with wind directions. The first digital prototype kept the cards visible until playtesters started reading the movement of the clouds."
+	developerBio={bio}
+	features={[
+		{ title: 'Read the wind', description: 'Follow the clouds to discover which way the air moves at each height.' },
+		{ title: 'Chart a route', description: 'Choose a slow drift along the valley floor or a quick crossing above the peaks.' }
+	]}
+	creatorPolicy="Sample policy for this fictional game. Streams, monetized gameplay videos and editorial use of screenshots are welcome with credit to Skyloom. The soundtrack may not be distributed separately."
+	embargo="Sample review embargo ends 10 March 2027 at 16:00 UTC."
+	reviewKeyUrl="mailto:press@driftlight.example?subject=Driftlight%20review%20key"
+	additionalLinks={[{ title: 'Skyloom studio press kit', url: studioUrl }]}
+	quotes={[{ quote: 'A single burner makes the entire valley a puzzle.', author: 'A. Rivera', source: 'Sample review' }]}
+	awards={[{ title: 'Best Flight', description: 'Fictional Festival • Demo award', date: '2026' }]}
+	credits={[...team]}
 />
+<footer><a href="{base}/">← All demos</a> · Fictional game and sample contact details</footer>
 
-<div style="padding: 24px; text-align: center; background: #F8F9FA;">
-        <a href={homeHref} style="color: var(--color-accent); text-decoration: none; font-weight: 600;">← Back to Home</a>
-</div>
+<style>
+	footer { padding: 2rem; text-align: center; }
+</style>

@@ -4,17 +4,27 @@
 	--color-secondary: #34495E;
 	--color-background: #FFFFFF;
 	--color-text: #2C3E50;
-	--color-accent: #3498DB;
+	--color-accent: #1269a4;
 	--color-border: #BDC3C7;
 	--spacing-section: 24px;
 	--spacing-content: 16px;
 }
 
 .presskit-container {
+	overflow-wrap: anywhere;
 	font-family: 'Inter', 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 	color: var(--color-text);
 	background-color: var(--color-background);
 	line-height: 1.6;
+}
+
+.presskit-container :focus-visible {
+	outline: 3px solid currentColor;
+	outline-offset: 3px;
+}
+
+.presskit-container [id] {
+	scroll-margin-top: 16px;
 }
 
 .presskit-header {
@@ -84,7 +94,7 @@
 
 .presskit-info-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
 	gap: var(--spacing-content);
 }
 

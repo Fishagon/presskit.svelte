@@ -36,8 +36,17 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+      # A manually bumped version (e.g. a minor release) that is not on npm yet is
+      # published as-is; otherwise bump the patch version as usual.
       - name: Bump patch version
-        run: 'npm version patch -m "chore(release): %s [skip ci]"'
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ -n "$(npm view "presskit.svelte@$VERSION" version 2>/dev/null)" ]; then
+            npm version patch -m "chore(release): %s [skip ci]"
+          else
+            echo "presskit.svelte@$VERSION is not published yet; releasing it without a bump."
+            git tag "v$VERSION"
+          fi
 
       - name: Build package
         run: npm run package

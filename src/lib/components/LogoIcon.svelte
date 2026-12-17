@@ -1,123 +1,77 @@
 <script lang="ts">
 	import type { LogoAsset } from '../types';
-	import { downloadAssetsAsZip, logoAssetsToZipSources } from '../utils/archive';
+	import { extensionFromUrl, logoAssetsToZipSources } from '../utils/archive';
+	import ZipDownload from './ZipDownload.svelte';
 
 	export let title: string = 'Logo & Icon';
 	export let assets: LogoAsset[] = [];
 	export let zipUrl: string | undefined = undefined;
+	export let archiveName: string | undefined = undefined;
 
-	let isGeneratingZip = false;
-
-	async function handleZipDownload() {
-		if (isGeneratingZip || assets.length === 0) {
-			return;
-		}
-
-		isGeneratingZip = true;
-		try {
-			await downloadAssetsAsZip(logoAssetsToZipSources(assets), {
-				archiveName: `${title} assets`,
-				filenamePrefix: 'asset'
-			});
-		} catch (error) {
-			console.error('Failed to prepare logo download', error);
-		} finally {
-			isGeneratingZip = false;
-		}
+	function metadata(asset: LogoAsset) {
+		const format = asset.format || extensionFromUrl(asset.downloadUrl || asset.url)?.toUpperCase();
+		const size = asset.width && asset.height ? asset.width + ' × ' + asset.height : '';
+		return [asset.variant, format, size].filter(Boolean).join(' · ');
 	}
 </script>
 
 <section class="presskit-section">
-	<h2 class="presskit-section-title">
-		{title}
-		{#if zipUrl}
-			<a href={zipUrl} class="zip-download" download>
-				<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-					<path d="M8 12l-4-4h2.5V4h3v4H12l-4 4zM2 13h12v2H2v-2z" />
-				</svg>
-				Download ZIP
-			</a>
-		{:else if assets.length > 0}
-			<button
-				type="button"
-				class="zip-download"
-				on:click={handleZipDownload}
-				disabled={isGeneratingZip}
-			>
-				<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-					<path d="M8 12l-4-4h2.5V4h3v4H12l-4 4zM2 13h12v2H2v-2z" />
-				</svg>
-				{#if isGeneratingZip}
-					Preparing...
-				{:else}
-					Download ZIP
-				{/if}
-			</button>
-		{/if}
-	</h2>
+	<h2 class="presskit-section-title">{title}</h2>
 	<div class="logo-grid">
 		{#each assets as asset}
-			<div class="logo-item">
-				<a href={asset.downloadUrl || asset.url} target="_blank" rel="noopener noreferrer">
-					<img src={asset.url} alt={asset.type === 'logo' ? 'Logo' : 'Icon'} class="logo-image" />
-				</a>
-				<div class="logo-label">{asset.type === 'logo' ? 'Logo' : 'Icon'}</div>
-			</div>
+			{@const original = asset.downloadUrl || asset.url}
+			{@const label = asset.label || (asset.type === 'logo' ? 'Logo' : asset.type === 'icon' ? 'Icon' : 'Artwork')}
+			<a href={original} target="_blank" rel="noopener noreferrer" download class="logo-item">
+				<img src={asset.url} alt={asset.alt ?? ''} class="logo-image" class:artwork={asset.type === 'artwork'} loading="lazy" />
+				<strong>{label}</strong>
+				{#if metadata(asset)}<span>{metadata(asset)}</span>{/if}
+				<span class="presskit-link">Download original</span>
+			</a>
 		{/each}
 	</div>
+	<ZipDownload
+		label={'Download ' + title + ' as ZIP'}
+		archiveName={archiveName || title + ' assets'}
+		sources={logoAssetsToZipSources(assets)}
+		{zipUrl}
+	/>
 </section>
 
 <style>
-	.zip-download {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		margin-left: 16px;
-		font-size: 0.875rem;
-		color: var(--color-accent);
-		text-decoration: none;
-		font-weight: 500;
-		vertical-align: middle;
-		background: none;
-		border: none;
-		cursor: pointer;
-		padding: 0;
-	}
-
-	.zip-download:hover {
-		text-decoration: underline;
-	}
-
-	.zip-download:disabled {
-		color: var(--color-secondary);
-		cursor: not-allowed;
-		text-decoration: none;
-	}
-
 	.logo-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
 		gap: 24px;
+		margin-bottom: 24px;
 	}
 
 	.logo-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 4px;
 		text-align: center;
+		color: var(--color-secondary);
+		text-decoration: none;
+		overflow-wrap: anywhere;
 	}
 
 	.logo-image {
-		max-width: 100%;
-		height: auto;
-		max-height: 150px;
+		width: 100%;
+		box-sizing: border-box;
+		height: 150px;
 		object-fit: contain;
 		border: 1px solid var(--color-border);
 		padding: 16px;
-		background: white;
+		margin-bottom: 4px;
+		background: repeating-conic-gradient(#d8dce0 0 25%, #eef1f3 0 50%) 0 0 / 24px 24px;
 	}
 
-	.logo-label {
-		margin-top: 8px;
-		font-size: 0.875rem;
-		color: var(--color-secondary);
-		text-transform: capitalize;
+	.logo-image.artwork {
+		padding: 0;
+		background: var(--color-primary);
 	}
+
+	.logo-item span { font-size: 0.875rem; }
+	.logo-item:hover .presskit-link { text-decoration: underline; }
 </style>

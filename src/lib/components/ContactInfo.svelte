@@ -40,6 +40,18 @@
 			</div>
 		{/if}
 
+		{#each ['facebook', 'instagram'] as network}
+			{@const url = network === 'facebook' ? contact.facebook : contact.instagram}
+			{#if url}
+				<div class="contact-item">
+					<div class="presskit-info-label">{network}</div>
+					<div class="presskit-info-value">
+						<a href={url} target="_blank" rel="noopener noreferrer" class="presskit-link">{url}</a>
+					</div>
+				</div>
+			{/if}
+		{/each}
+
 		{#if contact.discord}
 			<div class="contact-item">
 				<div class="presskit-info-label">Discord</div>
@@ -70,7 +82,7 @@
 <style>
 	.contact-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
 		gap: 24px;
 	}
 
